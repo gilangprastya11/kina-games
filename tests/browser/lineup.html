@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  body {
+    margin: 0;
+  }
+  canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import { Stage } from '/src/core/stage.js';
+  import { member, FAMILY_IDS } from '/src/characters/family.js';
+  const q = new URLSearchParams(location.search);
+  const ids = q.get('who')?.split(',') ?? FAMILY_IDS;
+  const stage = new Stage(document.getElementById('c'));
+  const people = ids.map((id, i) => {
+    const p = member(id, q.has('hat') ? { hat: id === 'kina' } : {});
+    p.position.x = (i - (ids.length - 1) / 2) * 2.7;
+    if (q.get('mood')) p.setMood(q.get('mood'));
+    p.rotation.y = +(q.get('turn') ?? 0);
+    stage.scene.add(p);
+    return p;
+  });
+  stage.frame({ w: ids.length * 2.8, h: 4.4, y: 1.9 });
+  people.forEach((p) => p.animate(0.016));
+  stage.render();
+  window.ready = true;
+</script>

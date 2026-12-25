@@ -1,0 +1,433 @@
+/* Colours come from Kina's own clothes: the denim hat with its cream brim,
+   the mustard top, and the navy shirt with pink pom-poms. */
+:root {
+  --denim: #7fb0e3;
+  --cream: #fbf1df;
+  --mustard: #f4b13e;
+  --navy: #27305f;
+  --pom: #f2547d;
+  --leaf: #7ccb6b;
+  --pom-size: clamp(18px, 3.2vmin, 28px);
+  font-family: 'Fredoka Variable', 'Baloo 2', system-ui, sans-serif;
+  color: var(--navy);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--denim);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 4px solid var(--navy);
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---- While the toys are being unpacked ---- */
+
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--denim);
+  color: var(--cream);
+  transition: opacity 0.4s;
+}
+
+#loading b {
+  font-size: clamp(64px, 16vmin, 130px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* A row of her pom-poms fills up. */
+#loading i {
+  width: 220px;
+  height: 22px;
+  background: radial-gradient(circle, var(--pom) 60%, transparent 64%) 0 0 / 22px 22px repeat-x;
+  clip-path: inset(0 calc(100% - var(--part, 0) * 100%) 0 0);
+  transition: clip-path 0.3s;
+}
+
+.ready #loading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Menu ---- */
+
+#menu {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.ready #menu {
+  opacity: 1;
+}
+
+#menu::-webkit-scrollbar {
+  display: none;
+}
+
+/* The family stands here; touches pass through to them. */
+.stage-gap {
+  height: 50vh;
+  pointer-events: none;
+}
+
+.menu-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+}
+
+.for-parents {
+  position: relative;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: #ffffffb8;
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.for-parents::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mustard);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: -1;
+}
+
+.for-parents.holding::before {
+  transform: scaleX(1);
+  transition: transform 1.5s linear;
+}
+
+.toybox {
+  position: relative;
+  min-height: 60vh;
+  background: #fff1d9 radial-gradient(circle, #ffe3b8 0 5px, transparent 6px) 0 0 / 46px 46px;
+  padding: calc(var(--pom-size) * 1.9) max(20px, env(safe-area-inset-left)) 64px;
+}
+
+/* Pom-pom trim, like the edge of her sleeves. */
+.toybox::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--pom-size) * -0.5);
+  height: var(--pom-size);
+  background: radial-gradient(circle at 38% 32%, #ff9ab4 0 12%, var(--pom) 34% 66%, transparent 69%) center /
+    var(--pom-size) var(--pom-size) repeat-x;
+}
+
+.toys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(clamp(136px, 21vmax, 200px), 42vw), 1fr));
+  gap: clamp(30px, 5vmin, 44px) clamp(14px, 2.6vmin, 26px);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.toy {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  transition: transform 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.toy:active {
+  transform: scale(0.93);
+}
+
+/* A little window into each game's world; the toy stands in front of it. */
+.toy .mat {
+  display: block;
+  height: clamp(98px, 14.5vmax, 142px);
+  border: 6px solid #fff;
+  border-radius: 30px;
+  background: var(--place, none) center 80% / 150% auto var(--mat);
+  box-shadow:
+    0 3px 0 #e2c391,
+    0 12px 22px -8px #7a4a1c66;
+}
+
+/* Soft shadow under the toy. */
+.toy .mat::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: calc(clamp(98px, 14.5vmax, 142px) - 30px);
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #2a120066, transparent);
+}
+
+.toy canvas {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  height: calc(clamp(98px, 14.5vmax, 142px) + 4px);
+  aspect-ratio: 1;
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.toy canvas.drawn {
+  transform: translateX(-50%) scale(1);
+}
+
+.toy .name {
+  display: block;
+  margin-top: 9px;
+  font-size: clamp(16px, 2.1vmax, 20px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* ---- In a game ---- */
+
+#home {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  width: 62px;
+  height: 62px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 5px 0 #27305f26;
+}
+
+#home svg {
+  display: block;
+  fill: var(--pom);
+}
+
+#home:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #27305f26;
+}
+
+#cover {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 240vmax;
+  height: 240vmax;
+  margin: -120vmax;
+  border-radius: 50%;
+  background: var(--mustard);
+  transform: scale(0);
+  pointer-events: none;
+  transition: transform 0.38s ease-in-out;
+}
+
+#cover.closed {
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+/* ---- For parents ---- */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--cream);
+  padding: max(20px, env(safe-area-inset-top)) 20px 48px;
+  user-select: text;
+}
+
+.panel-inner {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.panel h2 {
+  margin: 34px 0 6px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.panel p {
+  margin: 0 0 14px;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.button {
+  padding: 11px 20px;
+  border-radius: 99px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 500;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  border-top: 1.5px solid #27305f1f;
+}
+
+.row label {
+  flex: 1;
+  padding: 14px 0;
+}
+
+.row input[type='checkbox'] {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--pom);
+}
+
+.row select {
+  font: inherit;
+  color: inherit;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #27305f55;
+  background: #fff;
+}
+
+.row .small {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #27305f14;
+  font-weight: 500;
+}
+
+.row .small.recording {
+  background: var(--pom);
+  color: #fff;
+}
+
+.message {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f4b13e3d;
+}
+
+/* ---- Time to rest ---- */
+
+.rest {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: var(--navy);
+  color: #fff;
+}
+
+.rest .moon {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  box-shadow: inset -30px -8px 0 0 #ffe08a;
+}
+
+.rest p {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.rest .for-parents {
+  isolation: isolate;
+  color: var(--navy);
+  background: #ffffffe6;
+}
+
+/* Must match the portrait view in menu/scene.js. */
+@media (orientation: portrait) {
+  .stage-gap {
+    height: 37vh;
+  }
+}
+
+@media (max-height: 480px) {
+  .stage-gap {
+    height: 56vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cover,
+  .toy,
+  .toy canvas,
+  #menu {
+    transition-duration: 0.01s;
+  }
+}

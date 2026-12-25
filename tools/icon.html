@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8" />
+<base href="/" />
+<style>
+  body {
+    margin: 0;
+  }
+  canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+  // Kina's face as the app icon. Everything important stays inside the middle
+  // 80%, because phones cut icons into circles.
+  import { Stage } from '/src/core/stage.js';
+  import { member } from '/src/characters/family.js';
+  import { loadModels } from '/src/kit/models.js';
+  await loadModels(['kina', 'props']);
+  const stage = new Stage(document.getElementById('c'));
+  stage.setBackground('#ff8fb1', '#ffc2d3');
+  const kina = member('kina', { hat: true });
+  kina.setMood('happy');
+  stage.scene.add(kina);
+  kina.animate(0.016);
+  const y = kina.head.position.y * kina.scale.y;
+  stage.frame({ w: 3.9, h: 3.9, y: y + 0.12, tilt: 0.04 });
+  stage.render();
+  window.ready = true;
+</script>

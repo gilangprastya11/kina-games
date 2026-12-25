@@ -1,0 +1,33 @@
+{
+  "name": "kina-games",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "test:browser": "node tests/browser/menu.mjs && node tests/browser/run.mjs tablet && node tests/browser/run.mjs phone && node tests/browser/run.mjs wide",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.{js,mjs}\" index.html",
+    "test:app": "node tests/browser/app.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "pack:models": "node tools/pack-models.mjs .art",
+    "pack:worlds": "node tools/pack-worlds.mjs .art"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

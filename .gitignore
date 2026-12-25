@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.shots/
+
+# Family photos stay on this computer. The GitHub repo is public.
+family-photos/*
+!family-photos/README.md
+*.jpeg
+*.jpg
+
+# Blender working files
+.art/
+__pycache__/
+
+# The family voice stays on this computer too.
+family-voice/*
+!family-voice/README.md
+*.mp4
+*.m4a
+*.ogg
+*.opus

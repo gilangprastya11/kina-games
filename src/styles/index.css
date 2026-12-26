@@ -1,0 +1,8 @@
+/* All styles, one file per part of the app. The order matters. */
+@import './base.css';
+@import './loading.css';
+@import './menu.css';
+@import './game.css';
+@import './parents.css';
+@import './rest.css';
+@import './less-motion.css';

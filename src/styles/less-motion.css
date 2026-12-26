@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: reduce) {
+  #cover,
+  .toy,
+  #menu {
+    transition-duration: 0.01s;
+  }
+}

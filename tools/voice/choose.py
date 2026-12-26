@@ -10,15 +10,23 @@ import sys
 from pathlib import Path
 
 from listen import listen
+from moods import mood
 from words import wrong
 
 GOOD = 0.5  # a take below this has the right words, the right voice and a lively melody
-SECOND_BEST = 0.35  # so good that the game may use it as a second version
+SECOND_BEST = 0.35  # so good that it may be a second version; only for praise, which is heard so often
 
 # Measured on the real recordings.
 REAL_LIKENESS = 0.9
 FLAT = {'short': 4, 'long': 9}  # half notes; less movement sounds like a robot
 LETTERS_PER_SECOND = 7.5
+
+
+def unlike(key, note):
+    """How far from the real voice. One letter is too short to recognise anybody."""
+    if len(key) == 1:
+        return 0.1
+    return max(0, REAL_LIKENESS - (note['like'] if note['like'] == note['like'] else 0.5))
 
 
 def cost(key, text, note):
@@ -27,7 +35,7 @@ def cost(key, text, note):
     slow = note['seconds'] / (0.5 + letters / LETTERS_PER_SECOND)
     return round(
         3 * wrong(key, text, note['heard'])
-        + 1.5 * max(0, REAL_LIKENESS - note['like'])
+        + 1.5 * unlike(key, note)
         + 0.5 * max(0, 1 - note['moves'] / flat)
         + 0.5 * max(0, slow - 1.3, 0.55 - slow)
         + 0.15 * max(0, -note['sure'] - 0.4)
@@ -48,7 +56,8 @@ def main(work):
             again.append(key)
             continue
         best = takes[0]
-        chosen[key] = [best[1]] + [name for c, name in takes[1:2] if c < SECOND_BEST]
+        spare = [name for c, name in takes[1:2] if c < SECOND_BEST and mood(text) == 'happy']
+        chosen[key] = [best[1], *spare]
         if best[0] > GOOD:
             again.append(key)
         n = notes[best[1]]

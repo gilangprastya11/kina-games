@@ -6,7 +6,7 @@ question copies the melody of a real question, praise that of real praise.
 import re
 
 # How Indonesian children say the letters.
-LETTERS = dict(zip('kinamhybuergtl', 'Ka I En A Em Ha Ye Be U É Er Ge Té El'.split()))
+LETTERS = dict(zip('kinamhybuergtl', 'Ka I En A Em Ha Ye Be U É Err Ge Té El'.split()))
 
 # The first rule that fits decides.
 RULES = [

@@ -1,11 +1,15 @@
-"""Packs the voice for the game: family-voice/voice.bin and voice.json.
+"""Packs the voice for the game: family-voice/voice.json and voice-0.bin, voice-1.bin, ...
 
     python tools/voice/pack.py <work folder>
 
 Real recordings (real/<key>.wav, and real/<key>-2.wav for a second version)
 always win. All other lines come from chosen.json. Needs librosa and ffmpeg.
+
+The voice is cut into small parts, so the first words do not have to wait for
+all the others. Lines of one game are next to each other in lines.json.
 """
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -15,6 +19,7 @@ import numpy as np
 
 RATE = 48000
 LOUDNESS = 0.2
+PART = 300_000  # bytes, about
 PEAK = 0.7  # louder peaks are rounded off softly
 
 work = Path(sys.argv[1])
@@ -29,7 +34,8 @@ def sources():
             continue
         for i, take in enumerate(takes, 1):
             found[key if i == 1 else f'{key}-{i}'] = work / 'takes' / f'{take}.wav'
-    return found
+    order = list(json.loads((work / 'lines.json').read_text(encoding='utf8')))
+    return dict(sorted(found.items(), key=lambda item: order.index(re.sub(r'-\d$', '', item[0]))))
 
 
 def tidy(path):
@@ -51,13 +57,17 @@ def mp3(y):
     return subprocess.run(command.split(), input=y.astype('<f4').tobytes(), capture_output=True, check=True).stdout
 
 
-places, sounds, at = {}, [], 0
+places, parts = {}, [b'']
 for key, file in sources().items():
+    if len(parts[-1]) > PART:
+        parts.append(b'')
     sound = mp3(tidy(file))
-    places[key] = [at, len(sound)]
-    sounds.append(sound)
-    at += len(sound)
+    places[key] = [len(parts) - 1, len(parts[-1]), len(sound)]
+    parts[-1] += sound
 out.mkdir(exist_ok=True)
-(out / 'voice.bin').write_bytes(b''.join(sounds))
+for old in out.glob('voice*.bin'):
+    old.unlink()
+for i, part in enumerate(parts):
+    (out / f'voice-{i}.bin').write_bytes(part)
 (out / 'voice.json').write_text(json.dumps(places), encoding='utf8')
-print(len(places), 'clips,', at // 1024, 'KB')
+print(f'{len(places)} clips in {len(parts)} parts, {sum(map(len, parts)) // 1024} KB')

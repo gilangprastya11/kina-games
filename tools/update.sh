@@ -5,7 +5,7 @@ set -euo pipefail
 
 update() {
   cd "$(dirname "$0")/.."
-  if ! ls family-photos/*.jpg family-voice/voice.bin family-voice/voice.json > /dev/null; then
+  if ! ls family-photos/*.jpg family-voice/voice-*.bin family-voice/voice.json > /dev/null; then
     echo "The family photos or voice are missing. Copy them first, see README.md."
     exit 1
   fi

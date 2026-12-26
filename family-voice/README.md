@@ -1,6 +1,6 @@
 # Family voice
 
-`voice.bin` and `voice.json` hold every line the games say, in the family's own
+`voice.json` and the `voice-*.bin` files hold every line the games say, in the family's own
 voice. Git ignores them, because the repository is public. Copy this folder by
 hand to any computer that builds the game, like `family-photos/`.
 

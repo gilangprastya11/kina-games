@@ -1,7 +1,7 @@
 // What is downloaded when. The menu shows first; a game waits only for its own
 // models; everything else arrives quietly while Kina looks around.
 import { inBackground, urgent } from '../core/background.js';
-import { loadFamilyVoice } from '../core/family-voice.js';
+import { familyVoiceJobs } from '../core/family-voice.js';
 import { loadSounds } from '../core/sounds.js';
 import { loadWorld } from '../core/world.js';
 import { GAMES } from '../games/index.js';
@@ -40,7 +40,11 @@ export function loadTheRest() {
     ...HELPING_HAND,
     ...GAMES.flatMap((game) => [...NEEDS[game.id], ...VISITORS[game.id]]),
   ]);
-  return inBackground([loadSounds, loadFamilyVoice, ...[...models].map((file) => () => loadModel(file))]);
+  return inBackground([
+    loadSounds,
+    ...familyVoiceJobs(),
+    ...[...models].map((file) => () => loadModel(file)),
+  ]);
 }
 
 /** Saves the whole game on the device. Starts last, because it reads every file. */

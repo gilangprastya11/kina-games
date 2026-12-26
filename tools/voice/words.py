@@ -1,12 +1,15 @@
 """Did the listener hear the right words? 0 is perfect, 1 is all wrong."""
 import re
 
-# The listener does not know the family, and writes numbers as digits.
+# The listener does not know the family, and writes numbers as digits. A last k
+# or h is hardly heard in Indonesian, so "kota" for "kotak" is right.
 SAME = {
     'gina': 'kina', 'kena': 'kina', 'gena': 'kina', 'kino': 'kina', 'qina': 'kina', 'akong': 'akung', 'aya': 'ayah',
     'mama': 'mamah', 'ralin': 'raline', 'jiluk': 'ciluk', 'cilok': 'ciluk', 'hooray': 'hore', 'horay': 'hore',
     'nyamnyam': 'nyam nyam', 'mua': 'muah', 'mwah': 'muah', 'asik': 'asyik', 'doma': 'domba', 'yah': 'ya',
     'bobo': 'bobok', 'wii': 'wiii', 'whee': 'wiii', 'crack': 'krek', 'klick': 'klik', 'click': 'klik',
+    'tuju': 'tujuh', 'kota': 'kotak', 'nene': 'nenek', 'utti': 'uti', 'uty': 'uti', 'mercurius': 'merkurius',
+    'coinnya': 'koinnya', 'kinklong': 'kinclong', 'donutnya': 'donatnya', 'plasternya': 'plesternya',
     '1': 'satu', '2': 'dua', '3': 'tiga', '4': 'empat', '5': 'lima', '6': 'enam', '7': 'tujuh', '8': 'delapan',
     '9': 'sembilan', '10': 'sepuluh',
 }  # fmt: skip

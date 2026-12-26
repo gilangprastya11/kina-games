@@ -47,6 +47,7 @@ script per step, and `work` is a private folder such as `.art/voice`:
     python tools/voice/speak.py work <VoxCPM2> 1,2,3   # some takes of every other line
     python tools/voice/choose.py work                  # listens and keeps the best takes
     python tools/voice/pack.py work                    # fills family-voice/
+    python tools/voice/page.py work                    # work/listen.html, to hear every line
 
 A real recording always wins: put it in `work/real/<key>.wav`, and a second way
 to say it in `<key>-2.wav`. Ask the person first. The voice program is
@@ -76,7 +77,7 @@ First time, on the server:
 Then on the computer that has the photos (again only when they change):
 
     scp family-photos/*.jpg user@your-server:/opt/games/kina/family-photos/
-    scp family-voice/voice.* user@your-server:/opt/games/kina/family-voice/
+    scp family-voice/voice* user@your-server:/opt/games/kina/family-voice/
 
 And after every `git push`, on the server:
 

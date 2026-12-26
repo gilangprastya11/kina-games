@@ -23,7 +23,12 @@ describe('spoken lines', () => {
   it.runIf(existsSync('family-voice/voice.json'))('has a sound for every line', () => {
     const places = JSON.parse(readFileSync('family-voice/voice.json', 'utf8'));
     expect(Object.keys(all).filter((key) => !places[key])).toEqual([]);
-    const ends = Object.values(places).map(([start, length]) => start + length);
-    expect(Math.max(...ends)).toBe(statSync('family-voice/voice.bin').size);
+    const ends = {};
+    for (const [part, start, length] of Object.values(places)) {
+      ends[part] = Math.max(ends[part] ?? 0, start + length);
+    }
+    for (const [part, end] of Object.entries(ends)) {
+      expect(statSync(`family-voice/voice-${part}.bin`).size).toBe(end);
+    }
   });
 });

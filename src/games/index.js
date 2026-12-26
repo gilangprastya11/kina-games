@@ -31,16 +31,22 @@ import ayunan from './ayunan.js';
 import baju from './baju.js';
 import matahari from './matahari.js';
 import donat from './donat.js';
+import pancing from './pancing.js';
+import balok from './balok.js';
+import senter from './senter.js';
 
 export const GAMES = [
   cilukBa,
   hidung,
   dino,
+  pancing,
   huruf,
   suapi,
+  balok,
   mi,
   gelembung,
   ayunan,
+  senter,
   salon,
   baju,
   hewan,

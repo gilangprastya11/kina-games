@@ -1,6 +1,6 @@
 # Main Bareng Kina
 
-**Thirty-two small 3D games for a child under three, starring Kina and her family.**
+**Thirty-five small 3D games for a child under three, starring Kina and her family.**
 
 ![The menu: Mamah, Kina and Ayah wave above the shelf of games](docs/pictures/menu.webp)
 
@@ -51,10 +51,11 @@ A father made this for his daughter. "Main bareng Kina" is Indonesian for
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/plester.webp" width="220" alt=""><br><b>Lepas plester</b><br>Under every plaster is a kiss.</td>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/kue.webp" width="220" alt=""><br><b>Tiup lilin</b><br>Blow out the birthday candles.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/tidur.webp" width="220" alt=""><br><b>Selamat tidur</b><br>Curtains, blanket, lamp. Good night!</td>
+    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/tidur.webp" width="220" alt=""><br><b>Selamat tidur</b><br>Pull the curtains and the blanket. Good night!</td>
   </tr>
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/mi.webp" width="220" alt=""><br><b>Makan mi</b><br>Slurp the noodle bowl empty.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/senter.webp" width="220" alt=""><br><b>Main senter</b><br>It is dark! Shine around: who is hiding there?</td>
   </tr>
 </table>
 
@@ -63,7 +64,7 @@ A father made this for his daughter. "Main bareng Kina" is Indonesian for
 <table>
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/huruf.webp" width="220" alt=""><br><b>Huruf keluarga</b><br>Spell the family's names.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/angka.webp" width="220" alt=""><br><b>Tulis angka</b><br>Trace 1 to 9 with a little chick.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/angka.webp" width="220" alt=""><br><b>Tulis angka</b><br>Trace a number, then count along.</td>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/hewan.webp" width="220" alt=""><br><b>Suara hewan</b><br>Which animal is behind the bush?</td>
   </tr>
   <tr>
@@ -79,6 +80,7 @@ A father made this for his daughter. "Main bareng Kina" is Indonesian for
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/baju.webp" width="220" alt=""><br><b>Pakai baju</b><br>Click the straps on the buttons.</td>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/matahari.webp" width="220" alt=""><br><b>Halo, Matahari</b><br>The rooster wakes up the sun.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/pancing.webp" width="220" alt=""><br><b>Pancing ikan</b><br>Catch a fish and hear its colour.</td>
   </tr>
 </table>
 
@@ -87,7 +89,7 @@ A father made this for his daughter. "Main bareng Kina" is Indonesian for
 <table>
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/tisu.webp" width="220" alt=""><br><b>Tarik tisu</b><br>Empty the whole box. Nobody minds!</td>
-    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/gelembung.webp" width="220" alt=""><br><b>Gelembung sabun</b><br>Soap bubbles with a surprise inside.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/gelembung.webp" width="220" alt=""><br><b>Gelembung sabun</b><br>Ten soap bubbles, each with a surprise.</td>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/kapas.webp" width="220" alt=""><br><b>Bunga kapas</b><br>Stroke the dandelions and off they fly.</td>
   </tr>
   <tr>
@@ -103,6 +105,7 @@ A father made this for his daughter. "Main bareng Kina" is Indonesian for
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/ayunan.webp" width="220" alt=""><br><b>Ayunan</b><br>Push the swing higher and higher.</td>
     <td align="center" valign="top" width="33%"><img src="docs/pictures/games/donat.webp" width="220" alt=""><br><b>Hias donat</b><br>Roll it through the sprinkles, then eat it.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/pictures/games/balok.webp" width="220" alt=""><br><b>Susun balok</b><br>Build a tower, then push it over. Crash!</td>
   </tr>
 </table>
 
@@ -141,4 +144,5 @@ toys, play it with the robot and renew that list with `npm run needs`.
     npm run test:browser     # with `npm run dev` open: a robot plays every game
     npm run test:app         # with `npm run build` and `npm run preview`: offline, sound, updates
     npm run test:speed       # the first visit on a middling phone; build and preview as well
+    node tests/browser/story.mjs <folder> 1180x820 biola,tidur   # pictures of a game being played
     node tests/browser/live.mjs https://kina.example.com/   # is the website the same as dist/?

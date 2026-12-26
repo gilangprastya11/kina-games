@@ -15,7 +15,7 @@ const SOURCE = 'art/models';
 const OUT = 'public/models';
 const DETAIL = 0.35; // how many of the triangles to keep
 const MOST_CHANGE = 0.01; // in shape, shading and colour
-const MANY_THINGS = { garden: 'props', toys: 'props', fun: 'props', food: 'food' };
+const MANY_THINGS = { garden: 'props', toys: 'props', fun: 'props', discover: 'props', food: 'food' };
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO()

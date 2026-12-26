@@ -1,0 +1,63 @@
+"""Packs the voice for the game: family-voice/voice.bin and voice.json.
+
+    python tools/voice/pack.py <work folder>
+
+Real recordings (real/<key>.wav, and real/<key>-2.wav for a second version)
+always win. All other lines come from chosen.json. Needs librosa and ffmpeg.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import librosa
+import numpy as np
+
+RATE = 48000
+LOUDNESS = 0.2
+PEAK = 0.7  # louder peaks are rounded off softly
+
+work = Path(sys.argv[1])
+out = Path(__file__).parents[2] / 'family-voice'
+
+
+def sources():
+    """{ key: file }; the second version of `hore` is called `hore-2`."""
+    found = {f.stem: f for f in sorted((work / 'real').glob('*.wav'))}
+    for key, takes in json.loads((work / 'chosen.json').read_text(encoding='utf8')).items():
+        if key in found:
+            continue
+        for i, take in enumerate(takes, 1):
+            found[key if i == 1 else f'{key}-{i}'] = work / 'takes' / f'{take}.wav'
+    return found
+
+
+def tidy(path):
+    """Cuts the silence and makes every line equally loud."""
+    y = librosa.load(path, sr=RATE)[0]
+    _, (a, b) = librosa.effects.trim(y, top_db=38, frame_length=1024, hop_length=256)
+    y = y[max(0, a - RATE // 50) : b + RATE // 10]
+    start, end = RATE // 200, min(RATE // 20, len(y) // 4)
+    y[:start] *= np.linspace(0, 1, start)
+    y[-end:] *= np.linspace(1, 0, end)
+    loud = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]
+    y = y * (LOUDNESS / np.sqrt((loud[loud > loud.max() * 0.3] ** 2).mean()))
+    over = 0.98 - PEAK
+    return np.where(np.abs(y) > PEAK, np.sign(y) * (PEAK + over * np.tanh((np.abs(y) - PEAK) / over)), y)
+
+
+def mp3(y):
+    command = f'ffmpeg -v error -f f32le -ar {RATE} -ac 1 -i - -c:a libmp3lame -b:a 80k -f mp3 -'
+    return subprocess.run(command.split(), input=y.astype('<f4').tobytes(), capture_output=True, check=True).stdout
+
+
+places, sounds, at = {}, [], 0
+for key, file in sources().items():
+    sound = mp3(tidy(file))
+    places[key] = [at, len(sound)]
+    sounds.append(sound)
+    at += len(sound)
+out.mkdir(exist_ok=True)
+(out / 'voice.bin').write_bytes(b''.join(sounds))
+(out / 'voice.json').write_text(json.dumps(places), encoding='utf8')
+print(len(places), 'clips,', at // 1024, 'KB')

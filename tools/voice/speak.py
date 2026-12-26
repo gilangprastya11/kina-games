@@ -1,56 +1,65 @@
 """Says every line in the family's voice, a few times each.
 
-    python tools/voice/speak.py <work folder> [seeds, e.g. 1,2] [keys, e.g. kina,ayah]
+    python tools/voice/speak.py <work folder> <VoxCPM2 folder> <rounds, e.g. 1,2,3> [keys, e.g. kina,ayah] [thrice]
 
-The work folder holds lines.json (from lines.mjs) and the references
-refA.wav + refA.txt, refB.wav + refB.txt: 5 to 10 seconds of clear speech and
-the words in it. Runs only on this computer. Needs the package `omnivoice`.
-The model is for non-commercial use.
+With `thrice` every line is said three times in a row and then cut up. Very
+short words come out much clearer that way.
+
+The work folder holds lines.json (from lines.mjs), examples.json and examples/
+(from examples.py). Lines with a real recording (real/<key>.wav) are left out.
+Takes that exist are kept, so you can stop and go on later.
+Runs only on this computer. Needs the package `voxcpm`.
 """
 import json
-import os
 import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault('USE_HUB_KERNELS', '0')
 import soundfile as sf
 import torch
-from omnivoice import OmniVoice, VoiceClonePrompt
+from moods import mood, written
+from pauses import pieces
+from small_model import load, remember, speak
 
-work = Path(sys.argv[1])
-seeds = [int(n) for n in (sys.argv[2] if len(sys.argv) > 2 else '1,2').split(',')]
-only = sys.argv[3].split(',') if len(sys.argv) > 3 else None
+work, model_folder = Path(sys.argv[1]), sys.argv[2]
+rounds = [int(n) for n in sys.argv[3].split(',')]
+only = sys.argv[4].split(',') if len(sys.argv) > 4 else None
+thrice = 'thrice' in sys.argv
 takes = work / 'takes'
 takes.mkdir(exist_ok=True)
-
-# How Indonesian children say the letters.
-LETTERS = dict(zip('kinamhybuergtl', 'Ka I En A Em Ha Ye Be U É Er Ge Té El'.split()))
 lines = json.loads((work / 'lines.json').read_text(encoding='utf8'))
-for key in lines:
-    if key in LETTERS:
-        lines[key] = LETTERS[key] + '!'
-lines = {k: t if t[-1] in '.!?' else t + '!' for k, t in lines.items() if not only or k in only}
+examples = json.loads((work / 'examples.json').read_text(encoding='utf8'))
+wanted = [k for k in lines if (k in only if only else not (work / 'real' / f'{k}.wav').exists())]
 
-model = OmniVoice.from_pretrained('k2-fsa/OmniVoice', device_map='cuda:0', dtype=torch.float16)
+model = load(model_folder)
+voices = {}
+
+
+def voice(name, carry_on):
+    """Even rounds copy only the voice; odd rounds also carry on in the example's melody."""
+    if (name, carry_on) not in voices:
+        clip = str(work / 'examples' / f'{name}.wav')
+        voices[name, carry_on] = remember(model, clip, examples[name]['text'] if carry_on else None)
+    return voices[name, carry_on]
+
+
+def save(name, y):
+    """One file, or with `thrice` one file for every piece: uti.3a, uti.3b, uti.3c."""
+    if not thrice:
+        return sf.write(takes / f'{name}.wav', y, model.sample_rate)
+    for letter, piece in zip('abcd', pieces(y, model.sample_rate)):
+        sf.write(takes / f'{name}{letter}.wav', piece, model.sample_rate)
+
+
 start = time.time()
-for ref in 'AB':
-    saved = work / f'ref{ref}.pt'
-    if not saved.exists():
-        words = (work / f'ref{ref}.txt').read_text(encoding='utf8').strip()
-        model.create_voice_clone_prompt(ref_audio=str(work / f'ref{ref}.wav'), ref_text=words).save(str(saved))
-        torch.cuda.empty_cache()
-    voice = VoiceClonePrompt.load(str(saved))
-    for seed in seeds:
-        todo = [k for k in sorted(lines, key=lambda k: len(lines[k])) if not (takes / f'{k}.{ref}{seed}.wav').exists()]
-        for i in range(0, len(todo), 4):
-            some = todo[i : i + 4]
-            torch.manual_seed(seed * 1000 + i)
-            sound = model.generate(
-                text=[lines[k] for k in some],
-                language=['Indonesian'] * len(some),
-                voice_clone_prompt=[voice] * len(some),
-            )
-            for key, y in zip(some, sound):
-                sf.write(takes / f'{key}.{ref}{seed}.wav', y, 24000)
-        print(ref, seed, len(todo), 'lines', round(time.time() - start), 's', flush=True)
+for r in rounds:
+    made = 0
+    for key in wanted:
+        name = f'{key}.{r}'
+        if list(takes.glob(f'{name}*.wav')):
+            continue
+        text = ' '.join([written(key, lines[key])] * (3 if thrice else 1))
+        save(name, speak(model, text, voice(mood(lines[key]), r % 2 == 1), seed=r))
+        made += 1
+    torch.cuda.empty_cache()
+    print(f'round {r}: {made} takes, {time.time() - start:.0f} s so far', flush=True)

@@ -1,4 +1,5 @@
-// Bedtime: close the curtains, pull up the blanket, turn off the lamp.
+// Bedtime: pull the curtains shut, pull up the blanket, turn off the lamp.
+// Curtains and blanket follow the finger and stay where it lets go.
 import * as THREE from 'three';
 import { playAmbience } from '../core/ambience.js';
 import { member } from '../characters/family.js';
@@ -6,6 +7,9 @@ import { ball, box, cone, group, tube, puffy, starShape } from '../kit/shapes.js
 import { glow, toy } from '../kit/materials.js';
 import { sunToy } from '../kit/nature.js';
 import { makeAnimal } from '../kit/animals.js';
+
+const OPEN = 1.72; // how far an open curtain hangs from the middle
+const FOLDED = 0.32; // how narrow it is then
 
 export default {
   id: 'tidur',
@@ -63,9 +67,9 @@ export default {
             0.16,
           ),
         );
-      play.add(c, side * 1.72, 3.0, -1.6);
-      c.scale.x = 0.32;
-      return Object.assign(c, { side, closed: false });
+      play.add(c, side * OPEN, 3.0, -1.6);
+      c.scale.x = FOLDED;
+      return Object.assign(c, { side });
     });
     play.add(tube(0.08, 0.08, 6, '#8a5a3c', 0, 4.85, -1.6)).rotation.z = Math.PI / 2;
 
@@ -135,57 +139,104 @@ export default {
       return s;
     });
 
-    const steps = { left: false, right: false, blanket: false, lamp: false };
-    const state = { k: 1 };
+    // How far everything is: 0 = day, 1 = ready for the night. The room gets
+    // darker with every bit that a curtain or the blanket moves.
+    const done = { left: 0, right: 0, blanket: 0, lamp: 0 };
+    const DAY_TO_NIGHT = ['#9fdcff', '#dcc8f2', '#ffb59c', '#8068b8', '#23285a'].map(
+      (c) => new THREE.Color(c),
+    );
+    let locked = false;
     const light = () => {
-      play.stage.setLight(0.22 + state.k * 0.78); // her face stays visible at night
-      play.world.blend = 1 - state.k;
+      const night = (done.left + done.right + done.blanket + done.lamp) / 4;
+      play.stage.setLight(1 - night * 0.78); // her face stays visible at night
+      play.world.blend = night;
+      const step = Math.min(3, Math.floor(night * 4));
+      skyMaterial.color.lerpColors(DAY_TO_NIGHT[step], DAY_TO_NIGHT[step + 1], night * 4 - step);
+      sun.scale.setScalar(Math.max(0.001, 1 - Math.max(0, night * 4 - 2)));
     };
-    const dim = () => {
-      const done = Object.values(steps).filter(Boolean).length;
-      play.tw.to(state, { k: 1 - done * 0.25 }, 0.8, 'inOut', {
-        onUpdate: light,
+    const ready = () => Object.values(done).every((k) => k === 1);
+    const finishStep = (isNew) => {
+      if (isNew) play.sfx.chime();
+      kina.setMood(done.blanket === 1 ? 'calm' : 'smile');
+      if (ready() && !locked) sleep();
+    };
+
+    /**
+     * Something that follows the finger and stays where it is let go. `pull`
+     * says how far the finger went, as a part of the whole way. Close to the
+     * end it slides shut by itself.
+     */
+    const slider = (object, name, { pull, show, sound, ...touch }) => {
+      const set = (k) => {
+        done[name] = k;
+        show(k);
+        light();
+      };
+      let start = null;
+      let heard = 0;
+      play.on(object, {
+        ...touch,
+        down: (p) => {
+          if (locked) return;
+          start = { at: p.at(0), k: done[name] };
+          heard = start.k;
+        },
+        move: (p) => {
+          if (!start || locked) return;
+          const k = start.k + pull(p.at(0), start.at);
+          set(Math.max(0, Math.min(1, k)));
+          if (Math.abs(done[name] - heard) < 0.3) return;
+          heard = done[name];
+          sound();
+        },
+        up: () => {
+          const before = start?.k;
+          start = null;
+          if (before === undefined || locked || done[name] < 0.8) return;
+          const slide = { k: done[name] };
+          play.tw.to(slide, { k: 1 }, 0.2, 'out', { onUpdate: () => set(slide.k) }).then(() => {
+            set(1);
+            finishStep(before < 1);
+          });
+        },
       });
-      skyMaterial.color.set(['#9fdcff', '#ffd9a8', '#e59ab0', '#6a62b0', '#23285a'][done]);
-      if (done === 3) play.tw.scale(sun, 0.001, 0.6, 'in');
-      play.sfx.chime();
-      kina.setMood(done < 3 ? 'smile' : 'calm');
-      if (done === 4) sleep();
+      return { set };
     };
 
-    const pull = (c) => {
-      if (c.closed) return;
-      c.closed = true;
-      play.sfx.whoosh();
-      play.tw.to(c.scale, { x: 1 }, 0.7, 'inOut');
-      play.tw.to(c.position, { x: 0 }, 0.7, 'inOut');
-      steps[c.side < 0 ? 'left' : 'right'] = true;
-      dim();
-    };
-    curtains.forEach((c) => play.on(c, { slop: 30, tap: () => pull(c) }));
-
-    const cover = () => {
-      if (steps.blanket) return;
-      steps.blanket = true;
-      play.sfx.paper();
-      play.tw.to(blanket.position, { z: 1.15, y: 1.5 }, 0.8, 'inOut');
-      dim();
-    };
-    play.on(blanket, { slop: 10, tap: cover });
+    const sliders = curtains.map((c) =>
+      slider(c, c.side < 0 ? 'left' : 'right', {
+        slop: 30,
+        // To the middle closes, to the side opens again.
+        pull: (now, from) => ((from.x - now.x) * c.side) / OPEN,
+        show: (k) => {
+          c.position.x = c.side * OPEN * (1 - k);
+          c.scale.x = FOLDED + (1 - FOLDED) * k;
+        },
+        sound: play.sfx.whoosh,
+      }),
+    );
+    sliders.push(
+      slider(blanket, 'blanket', {
+        slop: 24,
+        pull: (now, from) => (now.y - from.y) / 1.1,
+        show: (k) => blanket.position.set(0, 1.0 + 0.5 * k, 2.2 - 1.05 * k),
+        sound: play.sfx.paper,
+      }),
+    );
 
     play.on(lamp, {
       slop: 24,
       tap: () => {
-        if (steps.lamp) return;
-        steps.lamp = true;
-        play.sfx.tick();
+        if (done.lamp || locked) return;
+        play.sfx.click();
         shade.emissiveIntensity = 0;
         shade.color.set('#8d7a63');
-        dim();
+        play.tw.to(done, { lamp: 1 }, 0.6, 'inOut', { onUpdate: light }).then(() => finishStep(true));
       },
     });
 
     const sleep = async () => {
+      locked = true;
       kina.setMood('sleep');
       playAmbience('night');
       bunny.shutEyes = true;
@@ -215,33 +266,41 @@ export default {
     const wake = async () => {
       play.sfx.good();
       playAmbience('bedroom');
-      Object.keys(steps).forEach((k) => (steps[k] = false));
-      play.tw.to(state, { k: 1 }, 1, 'inOut', { onUpdate: light });
-      skyMaterial.color.set('#9fdcff');
-      play.tw.scale(sun, 1, 0.8, 'outBack');
+      const back = { k: 1 };
+      play.tw.to(back, { k: 0 }, 1, 'inOut', {
+        onUpdate: () => {
+          done.lamp = back.k;
+          sliders.forEach((x) => x.set(back.k));
+        },
+      });
       stars.forEach((s) => (s.visible = false));
       bunny.shutEyes = false;
       shade.emissiveIntensity = 0.9;
       shade.color.set('#ffd27a');
       kina.setMood('happy');
       play.say('Selamat pagi, Kina!');
-      play.tw.to(blanket.position, { z: 2.2, y: 1.0 }, 0.8, 'inOut');
-      curtains.forEach((c) => {
-        play.tw.to(c.scale, { x: 0.32 }, 0.7, 'inOut');
-        play.tw.to(c.position, { x: c.side * 1.72 }, 0.7, 'inOut').then(() => (c.closed = false));
-      });
-      await play.tw.wait(1);
+      await play.tw.wait(1.1);
       kina.relax();
+      locked = false;
     };
 
     play.tick((dt, t) =>
       stars.forEach((s, i) => s.visible && s.scale.setScalar(1 + Math.sin(t * 3 + i) * 0.3)),
     );
     play.hint = () => {
-      const c = curtains.find((x) => !x.closed && !steps[x.side < 0 ? 'left' : 'right']);
-      if (c) return { type: 'tap', at: { x: c.side * 1.8, y: 3, z: -1 } };
-      if (!steps.blanket) return { type: 'tap', at: blanket };
-      return steps.lamp ? null : { type: 'tap', at: { x: 2.75, y: -0.3, z: 0 } };
+      if (locked) return null;
+      const c = curtains.find((x) => done[x.side < 0 ? 'left' : 'right'] < 1);
+      if (c) {
+        const x = c.position.x + c.side * 0.35;
+        return { type: 'drag', at: { x, y: 2.6, z: -1 }, to: { x: x - c.side * 2.1, y: 2.6, z: -1 } };
+      }
+      if (done.blanket < 1)
+        return {
+          type: 'drag',
+          at: blanket,
+          to: { x: 0, y: blanket.getWorldPosition(new THREE.Vector3()).y + 1.6, z: 2 },
+        };
+      return done.lamp ? null : { type: 'tap', at: { x: 2.75, y: -0.3, z: 0 } };
     };
   },
 };

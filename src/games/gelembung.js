@@ -1,11 +1,13 @@
-// Soap bubbles with little surprises inside.
+// Soap bubbles with little surprises inside. Ten of them, counted one by one.
 import * as THREE from 'three';
 import { member } from '../characters/family.js';
-import { ball, egg, group, pill, puffy, ring, heartShape, starShape } from '../kit/shapes.js';
+import { ball, egg, group, puffy, heartShape, starShape } from '../kit/shapes.js';
 import { glossy, soap, toy } from '../kit/materials.js';
 import { makeAnimal } from '../kit/animals.js';
 import { flower } from '../kit/nature.js';
+import { LETTER_COLOURS, makeNumber } from '../kit/letters.js';
 import { NUMBERS } from '../parent/phrases.js';
+import { bubbleWand } from '../kit/bubble-wand.js';
 
 const INSIDE = [
   () => puffy(starShape(0.32), 0.08, glossy('#ffd23f'), 0, 0, 0, 0.06),
@@ -41,7 +43,9 @@ function bubble(r, inside) {
   return group(inside, film, shine);
 }
 
-const wand = () => group(ring(0.4, 0.07, '#f2547d', 0, 0.5, 0), pill(0.06, 0.8, '#f2547d', 0, -0.4, 0));
+const TEN = 10;
+const FLOOR = -2;
+const NUMBER = { size: 2.1, thick: 0.14, gap: 0 };
 
 export default {
   id: 'gelembung',
@@ -61,32 +65,27 @@ export default {
 
   start(play) {
     play.frame({ w: 7.2, h: 9, y: 1.4 });
-    play.ground('', -2);
+    play.ground('', FLOOR);
     const kina = member('kina', { hat: true });
-    play.add(kina, -2.1, -2.0, 0.4);
+    play.add(kina, -2.1, FLOOR, 0.2);
     kina.rotation.y = 0.55;
-    kina.state.freeArms = true;
-    const arm = kina.arms[1];
-    arm.pointTo(new THREE.Vector3(0.64, 0.1, 0.76).normalize());
-    // The wand stands upright in the hand, whichever way the arm is turned.
-    const upright = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.7, 0, 0.7));
-    const grip = play.add(new THREE.Group(), 0, 0, 0, arm);
-    grip.quaternion.copy(arm.quaternion).invert().multiply(upright);
-    const stick = play.add(wand(), 0, -0.45, 0.12, grip);
-    stick.rotation.z = -0.4;
+    const wand = bubbleWand(kina);
 
-    const bubbles = [];
+    let bubbles = [];
+    let found = []; // the surprises, in a row on the grass
+    let blown = 0;
     let popped = 0;
     let wait = 0.6;
-    let count = 0;
+    let number;
 
     const blow = () => {
       kina.setMood('kiss');
       play.tw.wait(0.4).then(() => kina.relax());
       play.sfx.bubble();
-      const r = 0.55 + Math.random() * 0.35;
-      const b = bubble(r, INSIDE[count++ % INSIDE.length]());
-      play.add(b, -1.0, -0.2, 1.4);
+      const r = 0.6 + Math.random() * 0.3;
+      const b = bubble(r, INSIDE[blown++ % INSIDE.length]());
+      const from = wand.ring.getWorldPosition(new THREE.Vector3());
+      play.add(b, from.x + 0.2, from.y, from.z + 0.2);
       play.popIn(b, 0, 1);
       b.userData = {
         ...b.userData,
@@ -99,13 +98,31 @@ export default {
       play.on(b, { r, slop: 34, priority: 1, tap: () => pop(b) });
     };
 
+    /** Big and friendly in the sky, where no bubble hides it. */
+    const showNumber = (n) => {
+      if (number) play.remove(number, 0);
+      number = play.add(makeNumber(n, LETTER_COLOURS[n % LETTER_COLOURS.length], NUMBER), 1.3, 0.3, -1.2);
+      play.popIn(number, 0, 1);
+    };
+
+    /** The surprise jumps to its place in the row. */
+    const land = async (inside, n) => {
+      play.root.attach(inside);
+      const x = (n - 5.5) * 0.66;
+      play.tw.to(inside.rotation, { x: 0, y: 0, z: 0 }, 0.5);
+      play.tw.scale(inside, 0.8, 0.6, 'inOut');
+      play.tw.to(inside.position, { x, z: 2.2 }, 0.6, 'inOut');
+      await play.tw.to(inside.position, { y: 2.2 }, 0.25);
+      await play.tw.to(inside.position, { y: FLOOR + 0.3 }, 0.4, 'outBounce');
+    };
+
     const pop = async (b) => {
       if (!bubbles.includes(b)) return;
-      bubbles.splice(bubbles.indexOf(b), 1);
+      bubbles = bubbles.filter((x) => x !== b);
       play.input.off(b);
-      play.sfx.bubblePop(0.85 + popped * 0.05);
-      play.say(NUMBERS[popped % 10]);
-      popped++;
+      const n = ++popped;
+      play.sfx.bubblePop(0.85 + n * 0.05);
+      const said = play.say(NUMBERS[n - 1], { after: n > 1 });
       play.fx.burst(b.position, {
         shape: 'ball',
         count: 14,
@@ -114,19 +131,28 @@ export default {
         gravity: 4,
         colours: ['#ffffff', '#a8ecff', '#ffd1ee'],
       });
-      const [inside, film, shine] = b.children;
-      film.visible = shine.visible = false;
-      play.tw.scale(inside, inside.scale.x * 1.5, 0.2);
-      await play.tw.to(b.position, { y: b.position.y + 0.5 }, 0.2);
-      await play.tw.to(b.position, { y: -6 }, 0.9, 'in');
+      showNumber(n);
+      const [inside] = b.children;
+      found.push(inside);
+      land(inside, n);
       play.remove(b, 0);
-      if (popped % 10 === 0) play.win();
+      if (n < TEN) return;
+      await Promise.all([said, play.tw.wait(1)]);
+      found.forEach((f, i) => play.tw.to(f.position, { y: FLOOR + 1 }, 0.4, 'yoyo', { delay: i * 0.08 }));
+      kina.setMood('happy');
+      await play.win('Sepuluh! Kina hebat!');
+      await Promise.all([number, ...found].map((o) => play.remove(o)));
+      kina.relax();
+      number = null;
+      found = [];
+      blown = popped = 0;
     };
 
-    play.on(kina, { slop: 0, tap: () => bubbles.length < 12 && blow() });
+    play.on(kina, { slop: 0, tap: () => blown < TEN && blow() });
     play.tick((dt, t) => {
       wait -= dt;
-      if (wait < 0 && bubbles.length < 7) {
+      // Never more than a few at once, so the counting can keep up.
+      if (wait < 0 && blown < TEN && bubbles.length < 4) {
         blow();
         wait = 0.9;
       }

@@ -98,14 +98,15 @@ export function heartShape(s = 1) {
   return h;
 }
 
+/** An eighth note: a round head, a stem and a waving flag. */
 export function noteShape() {
   const s = new THREE.Shape();
-  s.absellipse(-0.15, -0.4, 0.22, 0.16, 0, Math.PI * 1.9);
-  s.lineTo(0.07, 0.5);
-  s.lineTo(0.4, 0.3);
-  s.lineTo(0.4, 0.12);
-  s.lineTo(0, 0.28);
-  s.lineTo(0, -0.3);
+  s.moveTo(0.02, 0.55);
+  s.bezierCurveTo(0.08, 0.3, 0.42, 0.26, 0.36, -0.08);
+  s.bezierCurveTo(0.3, 0.12, 0.2, 0.16, 0.11, 0.18);
+  s.lineTo(0.11, -0.4);
+  s.absellipse(-0.13, -0.4, 0.24, 0.18, 0, 0.86, true);
+  s.lineTo(0.02, 0.55);
   return s;
 }
 

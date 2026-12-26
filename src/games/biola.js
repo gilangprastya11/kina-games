@@ -6,7 +6,16 @@ import { flower, tree, prop } from '../kit/nature.js';
 import { part } from '../kit/models.js';
 
 const violin = () => prop('violin');
-const bowStick = () => group(part('props', 'bow').rotateZ(Math.PI / 2));
+/** The bow, lying flat and tipped a little, so the white hair shows. */
+const bowStick = () => {
+  const tipped = group(part('props', 'bow').rotateZ(Math.PI / 2));
+  tipped.rotation.x = 0.6;
+  return group(tipped);
+};
+
+const LEAN = -0.6; // how far the violin leans to the side
+const TOUCH = { x: 0.02, y: 0.93, z: 1.87 }; // where the bow meets the strings
+const REACH = 1.45; // how far the bow slides to each side
 
 export default {
   id: 'biola',
@@ -30,11 +39,15 @@ export default {
     play.ground('', FLOOR);
 
     const v = play.add(violin(), 0, 0.9, 1);
-    v.rotation.z = -0.6;
+    v.rotation.z = LEAN;
     v.scale.setScalar(1.15);
-    const stick = play.add(bowStick(), 0, 0.55, 1.8);
-    const angle = () => (stick.rotation.z = Math.PI / 2 - 0.6);
-    angle();
+    // The bow lies across the strings, between the bridge and the black
+    // fingerboard, and only slides along itself, as on a real violin.
+    const stick = play.add(bowStick(), 0, 0, 0);
+    stick.rotation.z = LEAN;
+    const across = { x: Math.cos(LEAN), y: Math.sin(LEAN) };
+    const slideTo = (d) => stick.position.set(TOUCH.x + across.x * d, TOUCH.y + across.y * d, TOUCH.z);
+    slideTo(0);
 
     const tunes = ['twinkle', 'jacques', 'joy'];
     const GOAL = 20;
@@ -101,8 +114,8 @@ export default {
         const at = p.at(1.8);
         if (last && !locked) {
           travelled += at.distanceTo(last);
-          const slide = Math.max(-1.5, Math.min(1.5, at.x));
-          stick.position.set(slide * 0.82, 0.55 + slide * -0.56, 1.8);
+          const along = (at.x - TOUCH.x) * across.x + (at.y - TOUCH.y) * across.y;
+          slideTo(Math.max(-REACH, Math.min(REACH, along)));
           if (travelled > 0.85) {
             travelled = 0;
             note();
@@ -112,7 +125,7 @@ export default {
       },
       up: () => (last = null),
     });
-    play.hint = () =>
-      !locked && { type: 'drag', at: { x: -1.6, y: 1.5, z: 1.8 }, to: { x: 1.6, y: -0.4, z: 1.8 } };
+    const hold = (d) => ({ x: TOUCH.x + across.x * d, y: TOUCH.y + across.y * d, z: 1.8 });
+    play.hint = () => !locked && { type: 'drag', at: hold(-REACH), to: hold(REACH) };
   },
 };

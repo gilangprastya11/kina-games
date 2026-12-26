@@ -38,16 +38,19 @@ shows what to do.
 ### Making the family voice again
 
 After changing any spoken line, or with a better recording. It all runs on your
-own computer (an NVIDIA card with 6 GB is enough):
+own computer; an NVIDIA card with 6 GB is enough. `tools/voice/` has one small
+script per step, and `work` is a private folder such as `.art/voice`:
 
-    node tools/voice/lines.mjs > work/lines.json     # every line the games say
-    python tools/voice/speak.py work                 # a few takes of each line
-    python tools/voice/choose.py work                # keeps the best, fills family-voice/
+    node tools/voice/lines.mjs > work/lines.json       # every line the games say
+    python tools/voice/cut.py work                     # real lines out of the recordings
+    python tools/voice/examples.py work                # one short example per mood
+    python tools/voice/speak.py work <VoxCPM2> 1,2,3   # some takes of every other line
+    python tools/voice/choose.py work                  # listens and keeps the best takes
+    python tools/voice/pack.py work                    # fills family-voice/
 
-`work/` needs `refA.wav`/`refA.txt` and `refB.wav`/`refB.txt`: 5 to 10 seconds of
-clear speech and the words in it. Real recordings of whole lines go in
-`work/real/<key>.wav` and are used as they are. Ask the person first; the voice
-model (OmniVoice) is for non-commercial use only.
+A real recording always wins: put it in `work/real/<key>.wav`, and a second way
+to say it in `<key>-2.wav`. Ask the person first. The voice program is
+[VoxCPM2](https://huggingface.co/openbmb/VoxCPM2).
 
 ## Sounds
 
@@ -60,28 +63,41 @@ scripts and its own README. In the code, `src/core/sfx.js` lists every effect,
 
 ## Put it on a server
 
-The build is plain files, so any web server works. Build on the computer that
-has the photos, then copy `dist/`:
+The server needs git, Docker and a web server. It gets the game from GitHub and
+builds it there. The photos and the voice are not on GitHub, so copy those once.
 
-    npm run build
-    scp -r dist/* user@your-server:/var/www/kina/
+First time, on the server:
+
+    mkdir -p /opt/games/kina && cd /opt/games/kina
+    git init -b main
+    git remote add origin https://github.com/gilangprastya11/kina-games.git
+    git pull origin main && git branch -u origin/main
+
+Then on the computer that has the photos (again only when they change):
+
+    scp family-photos/*.jpg user@your-server:/opt/games/kina/family-photos/
+    scp family-voice/voice.* user@your-server:/opt/games/kina/family-voice/
+
+And after every `git push`, on the server:
+
+    bash /opt/games/kina/tools/update.sh
 
 Use **https**: the microphone, offline play and "Add to Home Screen" need it.
-The photos are part of the website, so a password is a good idea. With
-[Caddy](https://caddyserver.com), which arranges https by itself:
+[Caddy](https://caddyserver.com) arranges https by itself:
 
     kina.example.com {
-        root * /var/www/kina
-        basic_auth {
-            family <output of: caddy hash-password>
-        }
+        root * /opt/games/kina/dist
         encode gzip
+        header X-Robots-Tag noindex
         header /sw.js Cache-Control no-cache
         file_server
     }
 
-Then open it on the tablet and choose "Add to Home Screen". After the first
-visit it also works without internet.
+Everybody who knows the address can see the photos. To ask for a password, add
+`basicauth` (`basic_auth` from Caddy 2.8) with the output of `caddy hash-password`.
+
+Open it on the tablet and choose "Add to Home Screen". After the first visit it
+also works without internet.
 
 ## Change things
 
@@ -106,11 +122,19 @@ Blender full paths:
 
 Then shrink the results for the web:
 
-    npm run pack:models   # .art/*.glb  -> public/models
+    npm run pack:models   # .art/*.glb -> art/models (full detail) -> public/models (small)
     npm run pack:worlds   # .art/world-*.png -> public/worlds
+    npm run pictures      # the menu pictures, with `npm run dev` open
+
+## Quick to open
+
+The menu comes first and everything else downloads behind it. A game waits only
+for its own files, listed in `src/games/needs.js`. After adding a game or new
+toys, play it with the robot and renew that list with `npm run needs`.
 
 ## Tests
 
     npm test                 # rules: letters, tracing, tunes, game list
     npm run test:browser     # with `npm run dev` open: a robot plays every game
-    npm run test:app         # with `npm run build` and `npm run preview`: offline, recording, rest timer
+    npm run test:app         # with `npm run build` and `npm run preview`: offline, sound, updates
+    npm run test:speed       # the first visit on a middling phone; build and preview as well

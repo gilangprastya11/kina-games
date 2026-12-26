@@ -1,4 +1,5 @@
-// Squeezes the Blender exports into small files for the game.
+// Step 1: tidies the Blender exports and keeps them, in full detail, in art/models/.
+// Step 2 is split-models.mjs, which makes the small files for the game.
 //   node tools/pack-models.mjs <folder with .glb files>
 import { readdirSync, statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
@@ -27,6 +28,6 @@ for (const file of readdirSync(folder).filter((f) => f.endsWith('.glb'))) {
       quantizeNormal: 8,
     }),
   );
-  await io.write(`public/models/${file}`, doc);
-  console.log(file, `${(statSync(`public/models/${file}`).size / 1024) | 0} KB`);
+  await io.write(`art/models/${file}`, doc);
+  console.log(file, `${(statSync(`art/models/${file}`).size / 1024) | 0} KB`);
 }

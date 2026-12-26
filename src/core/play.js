@@ -19,6 +19,7 @@ export class Play {
     this.people = [];
     this.wins = 0;
     this.time = 0;
+    this.visitors = null; // a promise: the people of the next rounds are loaded
     this.hint = null; // () => ({ type: 'tap' | 'drag' | 'hold', at, to? })
     stage.scene.add(this.root);
   }
@@ -174,14 +175,14 @@ export class Play {
     if (calm) {
       this.sfx.chime();
       this.say(words);
-      return this.tw.wait(4);
+      return Promise.all([this.tw.wait(4), this.visitors]);
     }
     this.sfx.tada();
     if (this.wins % 3 === 0) this.sfx.yay();
     this.say(words ?? PRAISE[Math.floor(Math.random() * PRAISE.length)]);
     this.fx.party(this.edges);
     this.onWin?.();
-    await this.tw.wait(2.1);
+    await Promise.all([this.tw.wait(2.1), this.visitors]);
   }
 
   update(dt) {

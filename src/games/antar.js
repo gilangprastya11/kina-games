@@ -166,7 +166,7 @@ export default {
 
     const finish = async () => {
       parked = false;
-      await play.tw.wait(1.3);
+      await play.tw.wait(2.2);
       orders.forEach((o) => o.who.setMood('happy'));
       await play.win('Terima kasih, Kina!');
       play.sfx.engine();

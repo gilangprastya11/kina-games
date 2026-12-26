@@ -102,7 +102,7 @@ export default {
       play.tw.to(person.head.scale, { x: 1 + fed * 0.012 }, 0.4, 'outBack');
       if (fed % 2 === 1) play.say('Nyam nyam!');
       if (fed === 5) {
-        await play.tw.wait(1.1);
+        await play.tw.wait(2.1);
         person.setMood('happy');
         await play.win('Kenyang! Terima kasih, Kina!');
         play.remove(play.dish);

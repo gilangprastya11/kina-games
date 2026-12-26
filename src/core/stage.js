@@ -37,8 +37,10 @@ export class Stage {
     this.hemi = new THREE.HemisphereLight('#ffffff', '#ffd9c2', 1);
     this.sun = new THREE.DirectionalLight('#ffeccd', 3);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.radius = 6;
+    // A phone shows a small picture, so a quarter of the shadow work is enough.
+    const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
+    this.sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+    this.sun.shadow.radius = phone ? 3 : 6;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
     // A cool light from behind draws a bright line around everybody.

@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GAMES } from '../src/games/index.js';
+import { NEEDS, VISITORS } from '../src/games/needs.js';
 import { TUNES } from '../src/core/music.js';
 
 describe('the shelf of games', () => {
@@ -16,5 +18,12 @@ describe('the shelf of games', () => {
     expect(typeof game.icon).toBe('function');
     expect(typeof game.start).toBe('function');
     if (game.tune) expect(TUNES[game.tune]).toBeDefined();
+    expect(existsSync(`public/pictures/${game.id}.webp`), 'a menu picture: npm run pictures').toBe(true);
+    expect(NEEDS[game.id], 'its model files: npm run needs').toBeDefined();
+  });
+
+  it('asks only for model files that exist', () => {
+    const files = [NEEDS, VISITORS].flatMap((list) => Object.values(list).flat());
+    expect(files.filter((f) => !existsSync(`public/models/${f}.bin`))).toEqual([]);
   });
 });

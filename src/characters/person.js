@@ -2,7 +2,10 @@
 // life here. Heads are one unit in radius; a child stands about 3.2 units tall.
 import * as THREE from 'three';
 import { group } from '../kit/shapes.js';
-import { bendingPart, clay, part, partNames, repaint } from '../kit/models.js';
+import { bendingPart } from '../kit/bending.js';
+import { clay } from '../kit/clay.js';
+import { part, partNames } from '../kit/models.js';
+import { repaint } from '../kit/repaint.js';
 import { makeEye } from './eyes.js';
 import { addAccessories } from './outfit.js';
 

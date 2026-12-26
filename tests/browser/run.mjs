@@ -1,8 +1,11 @@
 // Plays every game the way Kina would: it follows the game's own hints with
 // real taps and drags until the round is won.
 //   node tests/browser/run.mjs [tablet|phone|wide] [game,game…]
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { NEEDS, VISITORS } from '../../src/games/needs.js';
 import { launch } from './browser.mjs';
+
+const HELPING_HAND = ['props/pointer', 'props/cuff'];
 
 const SIZES = { tablet: [1180, 820], phone: [390, 844], wide: [844, 390] };
 const size = process.argv[2] ?? 'tablet';
@@ -21,6 +24,7 @@ setTimeout(() => {
 const [width, height] = SIZES[size];
 const browser = await launch();
 const results = [];
+const used = {}; // game -> model files used before the first win, and in total; for tools/find-needs.mjs
 
 const readHint = () => {
   const { play, stage } = window.kina;
@@ -35,6 +39,9 @@ const readHint = () => {
   return { wins: play.wins, type: h.type, from: spot(h.at), to: h.to ? spot(h.to) : null };
 };
 
+const usedFiles = async (page) =>
+  (await page.evaluate(() => [...window.kina.used])).filter((file) => !HELPING_HAND.includes(file)).sort();
+
 async function playGame(page, id) {
   const errors = [];
   const note = (e) => errors.push(e.message ?? e.text());
@@ -44,11 +51,16 @@ async function playGame(page, id) {
   const start = Date.now();
   let actions = 0;
   let hint = {};
+  let firstRound = null; // the model files of the first round
   let away = null; // since when the hint points outside the screen
-  await page.evaluate((g) => window.kina.open(g), id);
+  await page.evaluate((g) => {
+    window.kina.used.clear();
+    return window.kina.open(g);
+  }, id);
   await page.waitForTimeout(500);
   while (Date.now() - start < LIMIT && !errors.length) {
     hint = await page.evaluate(readHint);
+    if (hint.wins && !firstRound) firstRound = await usedFiles(page);
     if (hint.wins >= ROUNDS) break;
     if (!hint.type) {
       await page.waitForTimeout(50);
@@ -89,6 +101,13 @@ async function playGame(page, id) {
   await page.screenshot({ path: `${shots}/${id}-end.png` });
   page.off('pageerror', note);
   page.off('console', onConsole);
+  const total = await usedFiles(page);
+  used[id] = { firstRound: firstRound ?? total, total };
+  const forgotten = [
+    ...used[id].firstRound.filter((file) => !NEEDS[id].includes(file)),
+    ...total.filter((file) => !NEEDS[id].includes(file) && !VISITORS[id].includes(file)),
+  ];
+  if (forgotten.length) errors.push(`run tools/find-needs.mjs, needs.js lacks ${forgotten}`);
   if (!(hint.wins >= ROUNDS) && !errors.length) errors.push(`not finished after ${actions} actions`);
   results.push({
     id,
@@ -125,6 +144,7 @@ await Promise.all(
 const spoken = await Promise.all(pages.map((page) => page.evaluate(() => window.kina.missing())));
 const missing = [...new Set(spoken.flat())];
 await browser.close();
+writeFileSync(`${shots}/used.json`, JSON.stringify(used));
 
 for (const r of results)
   console.log(

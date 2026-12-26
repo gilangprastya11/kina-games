@@ -21,6 +21,7 @@ export class HintHand {
       toy(colour, { own: true, transparent: true, opacity: 0, rim: 0.25, rough: 0.6 });
     const glove = part('props', 'pointer');
     const cuff = part('props', 'cuff');
+    if (!glove || !cuff) return; // Still on its way.
     glove.material = paint('#ffffff');
     cuff.material = paint('#ff6f91');
     this.materials = [glove.material, cuff.material];
@@ -47,6 +48,7 @@ export class HintHand {
       return;
     }
     if (!this.materials) this.make();
+    if (!this.materials) return;
     this.time += dt;
     const cycle = (this.time % 2) / 2;
     const from = position(hint.at);

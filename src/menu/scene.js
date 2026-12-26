@@ -2,15 +2,20 @@
 import { member } from '../characters/family.js';
 
 const FLOOR = 0.12;
+export const FAMILY_FILES = ['kina', 'mamah', 'ayah', 'props/hat_ember'];
 
-export function MenuScene(play) {
+/** The empty hill, ready at once. */
+export function hill(play) {
   const short = play.stage.height < 480;
   // Portrait: everybody stands in the top third, so the toys show sooner.
   const tall = (9.4 * play.stage.height) / play.stage.width;
   const y = play.portrait ? 0.3 - 0.15 * tall : short ? 0.4 : -0.3;
   play.frame({ w: 9.4, h: short ? 8.6 : 9.6, y, tilt: 0.05 });
   play.ground('', FLOOR);
+}
 
+/** The family pops up as soon as it is loaded. */
+export function family(play) {
   const people = [
     ['mamah', -2.6, 0.95],
     ['kina', 0, 1.12],

@@ -1,6 +1,7 @@
 // The rendered worlds behind the games (made with tools/blender/places.py) and
 // the light that belongs to each of them.
 import * as THREE from 'three';
+import { fileUrl } from './files.js';
 
 // `line`: where the floor meets the distance, as a part of the picture's height.
 // `deep`: how far behind the players that is.
@@ -32,7 +33,7 @@ export function loadWorld(name) {
   if (!pictures.has(name)) {
     pictures.set(
       name,
-      loader.loadAsync(`./worlds/${name}.webp`).then((t) => {
+      loader.loadAsync(fileUrl(`worlds/${name}.webp`)).then((t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.generateMipmaps = false;
         t.minFilter = THREE.LinearFilter;

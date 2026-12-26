@@ -14,7 +14,7 @@ const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(URL);
-await page.waitForFunction(() => window.ready, null, { timeout: 40_000 });
+await page.waitForFunction(() => window.allLoaded, null, { timeout: 40_000 });
 await page.mouse.click(5, 5); // the first touch switches the sound on
 
 const levels = await page.evaluate(async () => {

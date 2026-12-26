@@ -14,6 +14,7 @@
     "icons": "node tools/make-icons.mjs",
     "pack:models": "node tools/pack-models.mjs .art && node tools/split-models.mjs",
     "pictures": "node tools/make-pictures.mjs",
+    "screenshots": "node tools/make-screenshots.mjs && node tools/make-cards.mjs",
     "needs": "node tools/find-needs.mjs",
     "test:speed": "node tests/browser/speed.mjs",
     "pack:worlds": "node tools/pack-worlds.mjs .art"

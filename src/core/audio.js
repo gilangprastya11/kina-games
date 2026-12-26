@@ -26,8 +26,11 @@ export function unlockAudio() {
     document.addEventListener('visibilitychange', () => (document.hidden ? ac.suspend() : ac.resume()));
     waiting.splice(0).forEach((start) => start());
   }
-  if (ac.state === 'suspended' && !document.hidden) ac.resume();
+  // `suspended` before the first touch, `interrupted` on an iPhone after a call.
+  if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
 }
+
+export const soundState = () => ac?.state ?? 'waiting for a touch';
 
 export const audioContext = () => ac;
 export const channel = (name) => channels[name];

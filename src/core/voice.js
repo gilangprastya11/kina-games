@@ -36,29 +36,39 @@ export function indonesianVoice() {
   return voices.find((v) => /^id|^in[-_]/i.test(v.lang)) ?? voices.find((v) => /^ms/i.test(v.lang));
 }
 
+const TOO_LATE = 3000; // milliseconds; after that the moment has passed
+
 export async function say(text) {
   if (!settings.voice || !text) return;
   hush();
   const mine = turn;
+  const asked = performance.now();
   const key = voiceKey(text);
-  const family = !clips.has(key) && familyClip(key);
-  if (!clips.has(key) && !family) {
-    missing.add(text);
-    return tabletVoice(text);
-  }
   unlockAudio();
-  const ac = audioContext();
   try {
-    const sound = clips.get(key) ?? (await ac.decodeAudioData(family));
+    const sound = clips.get(key) ?? (await familySound(key));
     if (mine !== turn) return; // Something newer is being said.
-    playing = ac.createBufferSource();
-    playing.buffer = sound;
-    playing.connect(channel('voice'));
-    playing.start();
-    makeRoomForVoice(sound.duration);
+    if (!sound) {
+      missing.add(text);
+      return tabletVoice(text);
+    }
+    if (performance.now() - asked < TOO_LATE) play(sound);
   } catch {
     if (mine === turn) tabletVoice(text);
   }
+}
+
+async function familySound(key) {
+  const mp3 = await familyClip(key);
+  return mp3 && audioContext().decodeAudioData(mp3);
+}
+
+function play(sound) {
+  playing = audioContext().createBufferSource();
+  playing.buffer = sound;
+  playing.connect(channel('voice'));
+  playing.start();
+  makeRoomForVoice(sound.duration);
 }
 
 function tabletVoice(text) {

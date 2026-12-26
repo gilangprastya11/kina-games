@@ -1,5 +1,6 @@
 // Soft nature behind the outdoor worlds: birds, waves, crickets.
 import { audioContext, musicAllowed, playBuffer, whenUnlocked } from './audio.js';
+import { fileUrl } from './files.js';
 
 const PLACES = {
   meadow: 'birds',
@@ -19,7 +20,7 @@ let timer = 0;
 
 const load = (name) => {
   if (!recordings.has(name)) {
-    const ready = fetch(`./sounds/nature/${name}.mp3`)
+    const ready = fetch(fileUrl(`sounds/nature/${name}.mp3`))
       .then((r) => r.arrayBuffer())
       .then((b) => audioContext().decodeAudioData(b));
     recordings.set(name, ready);

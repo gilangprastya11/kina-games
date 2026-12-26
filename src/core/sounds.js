@@ -1,8 +1,8 @@
 // The recordings behind every effect: real instruments, animals and things,
 // packed in one file by tools/sounds. See public/sounds/CREDITS.md.
 import { audioContext, playBuffer } from './audio.js';
+import { fileUrl } from './files.js';
 
-const FOLDER = './sounds/';
 const GAP = 0.035; // seconds; the same sound twice at once only gets loud
 
 const library = new Map(); // name -> [{ buffer, from }, …], a few versions of each
@@ -20,8 +20,8 @@ function beginning(buffer) {
 /** Fetch and decode everything, before the first touch. */
 export async function loadSounds() {
   const [places, sounds] = await Promise.all([
-    fetch(`${FOLDER}effects.json`).then((r) => r.json()),
-    fetch(`${FOLDER}effects.bin`).then((r) => r.arrayBuffer()),
+    fetch(fileUrl('sounds/effects.json')).then((r) => r.json()),
+    fetch(fileUrl('sounds/effects.bin')).then((r) => r.arrayBuffer()),
   ]);
   const decoder = new OfflineAudioContext(1, 1, 44100);
   await Promise.all(

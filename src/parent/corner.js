@@ -5,6 +5,7 @@ import { hasFamilyVoice } from '../core/family-voice.js';
 import { indonesianVoice, refreshRecordings, say, voiceKey } from '../core/voice.js';
 import { playAmbience } from '../core/ambience.js';
 import { unlockAudio } from '../core/audio.js';
+import { useMicrophone } from '../core/first-touch.js';
 import { GAMES } from '../games/index.js';
 import { PHRASES } from './phrases.js';
 
@@ -115,9 +116,11 @@ export class ParentCorner {
   async record(key, button, remove) {
     if (this.stopRecording) return this.stopRecording();
     let stream;
+    useMicrophone(true);
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      useMicrophone(false);
       this.tell(
         'Mikrofon belum bisa dipakai. Izinkan mikrofon untuk halaman ini, dan buka game lewat https.',
       );
@@ -131,6 +134,7 @@ export class ParentCorner {
       clearTimeout(limit);
       this.stopRecording = null;
       stream.getTracks().forEach((t) => t.stop());
+      useMicrophone(false);
       button.classList.remove('recording');
       button.textContent = 'Rekam ulang';
       await saveRecording(key, new Blob(parts, { type: recorder.mimeType }));

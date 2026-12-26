@@ -1,6 +1,7 @@
 // Background music: old folk tunes that belong to everybody, played by a small
 // orchestra of real instruments (see tools/sounds/music.py).
 import { audioContext, channel, musicAllowed, playBuffer, whenUnlocked } from './audio.js';
+import { fileUrl } from './files.js';
 
 const T = {
   twinkle:
@@ -34,7 +35,7 @@ export function playMusic(name) {
   const mine = turn;
   whenUnlocked(async () => {
     try {
-      const file = await fetch(`./sounds/music/${name}.mp3`);
+      const file = await fetch(fileUrl(`sounds/music/${name}.mp3`));
       const song = await audioContext().decodeAudioData(await file.arrayBuffer());
       const start = () => {
         if (mine !== turn) return;

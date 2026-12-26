@@ -2,6 +2,7 @@
 // Needs `npm run build` and `npm run preview`.
 //   node tests/browser/app.mjs                  # all checks
 //   node tests/browser/app.mjs memory update    # only these
+import { homeSong } from './app/home-song.mjs';
 import { memory } from './app/memory.mjs';
 import { offline } from './app/offline.mjs';
 import { recording } from './app/recording.mjs';
@@ -11,7 +12,7 @@ import { update } from './app/update.mjs';
 import { close, report, result } from './app/visit.mjs';
 
 const URL = process.env.KINA_URL ?? 'http://localhost:5198/';
-const checks = { offline, recording, rest, memory, update, touchSound };
+const checks = { offline, recording, rest, memory, update, touchSound, homeSong };
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(checks);
 
 setTimeout(() => {

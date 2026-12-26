@@ -1,6 +1,6 @@
 // Moves between the menu and the games.
 import { playAmbience } from '../core/ambience.js';
-import { playMusic, stopMusic } from '../core/music.js';
+import { HOME_SONG, playMusic, stopMusic } from '../core/music.js';
 import { Play } from '../core/play.js';
 import { sfx } from '../core/sfx.js';
 import { hush, say } from '../core/voice.js';
@@ -54,6 +54,7 @@ export class Screens {
     this.home.hidden = true;
     this.menu.show();
     playAmbience('meadow');
+    playMusic(HOME_SONG);
     const play = new Play(this.tools);
     this.menuPlay = play;
     await this.tools.stage.world.show('meadow');

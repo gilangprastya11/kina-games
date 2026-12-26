@@ -40,12 +40,14 @@ export const sfx = {
   peel: plain('peel', { volume: 0.7 }),
   paper: plain('paper', { volume: 0.7 }),
   crack: plain('crack', { volume: 0.8 }),
+  tumble: plain('tumble', { volume: 0.8, vary: 0.03 }),
   coin: plain('coin', { volume: 0.6 }),
   engine: plain('engine', { volume: 0.6, vary: 0.02 }),
   honk: plain('honk', { volume: 0.55, vary: 0.02 }),
 };
 
-const animal = (name, volume = 0.8) => plain(name, { volume, vary: 0.03 });
+// Made as loud as the voice by tools/sounds/louder.py.
+const animal = (name, volume = 0.9) => plain(name, { volume, vary: 0.03 });
 
 export const animalSound = {
   sapi: animal('sapi'),
@@ -53,10 +55,10 @@ export const animalSound = {
   ayam: animal('ayam'),
   bebek: animal('bebek'),
   domba: animal('domba'),
-  gajah: animal('gajah', 0.6),
-  jago: animal('jago', 0.7),
+  gajah: animal('gajah'),
+  jago: animal('jago'),
   anakAyam: animal('anakAyam', 0.6),
-  dino: animal('dino', 0.6),
+  dino: animal('dino', 0.8),
 };
 
 /** A note on the toy xylophone. */

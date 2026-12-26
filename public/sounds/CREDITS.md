@@ -15,7 +15,7 @@ The tunes are old folk songs that belong to everybody.
 
 ## Animals, people and things
 
-From [Freesound](https://freesound.org), by way of the FSD50K collection.
+From [Freesound](https://freesound.org), most by way of the FSD50K collection.
 
 | Used for       | Recording                                                                                | Made by                    |
 | -------------- | ---------------------------------------------------------------------------------------- | -------------------------- |
@@ -60,7 +60,9 @@ From [Freesound](https://freesound.org), by way of the FSD50K collection.
 | jago           | [Rooster crows](https://freesound.org/s/200334/)                                         | jsbarrett                  |
 | jago           | [Rooster crow](https://freesound.org/s/200339/)                                          | jsbarrett                  |
 | jago           | [Cock a doodle doo.wav](https://freesound.org/s/371216/)                                 | Mrthenoronha               |
-| kiss, slurp    | [Eating Flour](https://freesound.org/s/414416/)                                          | sonicmower                 |
+| kiss           | [Beijo_no_Rosto.wav](https://freesound.org/s/391895/)                                    | EdinaldoApSantos           |
+| kiss           | [07-LittleKiss.wav](https://freesound.org/s/491475/)                                     | by.hathor                  |
+| kiss           | [Kiss - Polite](https://freesound.org/s/734661/)                                         | Vrymaa                     |
 | kucing         | [meow_cat.wav](https://freesound.org/s/97892/)                                           | sagetyrtle                 |
 | kucing         | [Cat Meow1.wav](https://freesound.org/s/262312/)                                         | steffcaffrey               |
 | kucing         | [Fiji-meow-01.wav](https://freesound.org/s/220019/)                                      | Chocktaw                   |
@@ -82,6 +84,7 @@ From [Freesound](https://freesound.org), by way of the FSD50K collection.
 | shower         | [Shower Head 1 Run Stop.wav](https://freesound.org/s/421519/)                            | clgood                     |
 | shower         | [SHOWER_ON_1-2.aif](https://freesound.org/s/154695/)                                     | mistorcaveman              |
 | shower         | [pouring water into the bath (bath filled already).wav](https://freesound.org/s/143246/) | Zabuhailo                  |
+| slurp          | [Eating Flour](https://freesound.org/s/414416/)                                          | sonicmower                 |
 | slurp          | [Drink Sip and Swallow](https://freesound.org/s/320139/)                                 | OwlStorm                   |
 | splash         | [SPLASH (by blaukreuz)](https://freesound.org/s/212143/)                                 | qubodup                    |
 | splash         | [Splash into water](https://freesound.org/s/399577/)                                     | WolffVisuals               |
@@ -89,6 +92,8 @@ From [Freesound](https://freesound.org), by way of the FSD50K collection.
 | squeak         | [skiffy1.wav](https://freesound.org/s/379234/)                                           | westington                 |
 | squeak         | [skiffy2.wav](https://freesound.org/s/379233/)                                           | westington                 |
 | squeak         | [skiffy9.wav](https://freesound.org/s/379239/)                                           | westington                 |
+| tumble         | [Wooden blocks falling 2.wav](https://freesound.org/s/245922/)                           | sophiehall3535             |
+| tumble         | [Wooden Blocks falling, close aspect, fast](https://freesound.org/s/746613/)             | rylandbrooks               |
 | waves          | [Sea Wave.wav](https://freesound.org/s/164911/)                                          | metaepitome                |
 | whoosh         | [Simple Swoosh_22.wav](https://freesound.org/s/402194/)                                  | s-cheremisinov             |
 | whoosh         | [Swish Toss](https://freesound.org/s/402657/)                                            | deleted_user_6479820       |

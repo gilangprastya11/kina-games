@@ -2,7 +2,7 @@
 import json, sys, glob, os, numpy as np, librosa, scipy.signal as sig
 from mix import SR, loud, mp3
 # level, lowest and highest pitch that is kept
-SOFT={'balloon':(-21,150,5500),'crunch':(-20,120,10000),'crack':(-20,200,7500),'peel':(-22,200,10000),'paper':(-22,200,7500),'scrub':(-23,250,10000),'squeak':(-23,250,5500),'click':(-21,200,7500),'coin':(-22,250,8500),'splash':(-21,120,11000),'shower':(-23,150,11000),'puff':(-21,100,9000),'whoosh':(-21,120,7000),'jago':(-21,200,6500),'yay':(-21,180,7500),'giggle':(-20,150,10000),'anakAyam':(-22,800,8000),'drop':(-19,60,5000),'engine':(-22,80,8000)}
+SOFT={'kiss':(-17,500,9000),'tumble':(-18,120,7000),'balloon':(-21,150,5500),'crunch':(-20,120,10000),'crack':(-20,200,7500),'peel':(-22,200,10000),'paper':(-22,200,7500),'scrub':(-23,250,10000),'squeak':(-23,250,5500),'click':(-21,200,7500),'coin':(-22,250,8500),'splash':(-21,120,11000),'shower':(-23,150,11000),'puff':(-21,100,9000),'whoosh':(-21,120,7000),'jago':(-21,200,6500),'yay':(-21,180,7500),'giggle':(-20,150,10000),'anakAyam':(-22,800,8000),'drop':(-19,60,5000),'engine':(-22,80,8000)}
 HISS={'sapi','kucing','ayam','bebek','domba','jago','anakAyam','yay'} # the others are noisy by nature: water, brushes, paper
 def clean(y,name,fade_in=.004,fade_out=.06):
     db,lo,hi=SOFT.get(name,(-19,110,8000)); y=y-y.mean()

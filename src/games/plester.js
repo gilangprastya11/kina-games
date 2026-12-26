@@ -101,7 +101,6 @@ export default {
       person.setMood('kiss');
       play.tw.wait(0.25).then(() => {
         play.sfx.kiss();
-        play.say('Muah!');
         play.fx.burst(at.setZ(at.z + 0.4), { shape: 'heart', count: 6, speed: 2, size: 0.26, gravity: -0.5 });
       });
       if (!plasters.every((x) => x.userData.off)) {

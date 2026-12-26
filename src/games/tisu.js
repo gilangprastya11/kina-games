@@ -59,6 +59,7 @@ export default {
     let holder;
     let ready = false;
     let startY = null;
+    let said; // done when the last number has been said
     const flying = [];
 
     const showNumber = () => {
@@ -93,7 +94,7 @@ export default {
       ready = false;
       left--;
       play.sfx.paper();
-      play.say(left ? NUMBERS[left - 1] : 'Habis!');
+      if (left) said = play.say(NUMBERS[left - 1], { after: true });
       play.squash(holder, 0.06);
       const s = sheet;
       play.root.attach(s);
@@ -111,6 +112,7 @@ export default {
       await play.tw.wait(0.5);
       play.sfx.boing();
       await play.tw.to(chick.position, { y: 0.0 }, 0.6, 'outBack');
+      await said;
       await play.win('Habis! Ada anak ayam!');
       play.input.off(holder);
       play.remove(chick);

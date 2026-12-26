@@ -9,6 +9,7 @@ import { mesh } from '../kit/shapes.js';
 
 const PRAISE = ['Hore!', 'Pintar!', 'Hebat!', 'Kina hebat!', 'Asyik!'];
 const HINT_AFTER = 4.5; // seconds without touching
+const NEVER = new Promise(() => {});
 
 export class Play {
   constructor({ stage, input, fx, hintHand }) {
@@ -28,8 +29,10 @@ export class Play {
     return sfx;
   }
 
-  say(text) {
-    say(text);
+  /** Say a line and wait until it is finished; see core/voice.js. */
+  async say(text, options) {
+    await say(text, options);
+    if (this.left) await NEVER; // She went home: the game must not go on.
   }
 
   add(object, x, y, z, parent = this.root) {
@@ -195,6 +198,7 @@ export class Play {
   }
 
   dispose() {
+    this.left = true;
     this.tw.clear();
     this.input.clear();
     this.fx.clear();

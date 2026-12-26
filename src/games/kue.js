@@ -130,9 +130,9 @@ export default {
         colours: ['#ffffff', '#e4dff5'],
       });
       await play.tw.scale(c.flame, 0.001, 0.15, 'in');
-      play.say(NUMBERS[n - 1]);
+      const said = play.say(NUMBERS[n - 1], { after: n > 1 });
       if (n < count) return;
-      await play.tw.wait(0.6);
+      await Promise.all([said, play.tw.wait(0.6)]);
       people.forEach((p) => {
         p.setMood('happy');
         p.state.waving = true;

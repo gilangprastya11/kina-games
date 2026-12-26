@@ -1,4 +1,5 @@
-// Trace a number with a little chick, then count that many things.
+// Trace a number with a little chick, then count up to it with that many things.
+// Counting ends on the number itself, so every number is said only once.
 import * as THREE from 'three';
 import { GLYPHS, advance } from '../kit/strokes.js';
 import { glyphGeometry, makeLetter } from '../kit/letters.js';
@@ -110,9 +111,7 @@ export default {
     const count = async () => {
       done = true;
       marker.visible = false;
-      play.say(NUMBERS[n - 1]);
-      play.tw.to(chick.position, { x: 2.2, y: 2.9 }, 0.5, 'outBack');
-      await play.tw.wait(0.9);
+      await play.tw.to(chick.position, { x: 2.2, y: 2.9 }, 0.5, 'outBack');
       const kind = THINGS[n % THINGS.length];
       const perRow = n > 5 ? Math.ceil(n / 2) : n;
       const things = [];
@@ -124,10 +123,11 @@ export default {
         play.popIn(t, 0, 0.85);
         things.push(t);
         play.sfx.pop(0.8 + i * 0.07);
-        play.say(NUMBERS[i]);
-        await play.tw.wait(0.62);
+        // The next one waits until this number has been said to the end.
+        await Promise.all([play.say(NUMBERS[i]), play.tw.wait(0.6)]);
       }
-      await play.win(`${NUMBERS[n - 1]}! Pintar!`);
+      play.squash(base, 0.1);
+      await play.win();
       [base, beads, ...things].forEach((o) => play.remove(o));
       await play.tw.wait(0.35);
       next();

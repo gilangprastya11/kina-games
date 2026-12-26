@@ -7,7 +7,8 @@ import { loadRecordings } from './recordings.js';
 
 const clips = new Map(); // key -> AudioBuffer
 let playing;
-let turn = 0; // which line is the newest
+let turn = 0; // changes when everything that is being said must stop
+let speaking = Promise.resolve(); // done when the last line has been said
 
 /** Lines that had no recording and no family voice, for the browser tests. */
 export const missing = new Set();
@@ -37,11 +38,24 @@ export function indonesianVoice() {
 }
 
 const TOO_LATE = 3000; // milliseconds; after that the moment has passed
+const LONGEST = 5000; // some tablets never tell that their voice has finished
 
-export async function say(text) {
-  if (!settings.voice || !text) return;
-  hush();
-  const mine = turn;
+/**
+ * Say a line. It replaces what is being said now, or with `after` it waits for
+ * its turn, so counting never skips a number. The promise is done when the line
+ * has been said, or was replaced by another one.
+ */
+export function say(text, { after = false } = {}) {
+  if (!settings.voice || !text) return Promise.resolve();
+  const before = after ? speaking : null;
+  if (!after) hush();
+  speaking = speak(text, turn, before);
+  return speaking;
+}
+
+async function speak(text, mine, before) {
+  await before;
+  if (mine !== turn) return;
   const asked = performance.now();
   const key = voiceKey(text);
   unlockAudio();
@@ -52,7 +66,7 @@ export async function say(text) {
       missing.add(text);
       return tabletVoice(text);
     }
-    if (performance.now() - asked < TOO_LATE) play(sound);
+    if (performance.now() - asked < TOO_LATE) await play(sound);
   } catch {
     if (mine === turn) tabletVoice(text);
   }
@@ -69,6 +83,12 @@ function play(sound) {
   playing.connect(channel('voice'));
   playing.start();
   makeRoomForVoice(sound.duration);
+  const source = playing;
+  // Before the first touch nothing sounds and nothing ends, so a clock helps.
+  return new Promise((done) => {
+    source.onended = done;
+    setTimeout(done, sound.duration * 1000 + 300);
+  });
 }
 
 function tabletVoice(text) {
@@ -79,8 +99,12 @@ function tabletVoice(text) {
   u.lang = voice.lang;
   u.rate = 0.85;
   u.pitch = 1.25;
-  window.speechSynthesis.speak(u);
   if (channel('voice')) makeRoomForVoice(1.5);
+  return new Promise((done) => {
+    u.onend = u.onerror = done;
+    setTimeout(done, LONGEST);
+    window.speechSynthesis.speak(u);
+  });
 }
 
 export function hush() {

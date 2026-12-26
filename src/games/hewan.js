@@ -72,9 +72,8 @@ export default {
       await play.tw.wait(0.25);
       animalSound[f.kind]();
       play.tw.to(f.a.rotation, { y: 0.35 }, 0.6, 'yoyo');
-      await play.tw.wait(1.0);
-      play.say(NAMES[f.kind]);
-      await play.tw.wait(0.8);
+      await play.tw.wait(1.2);
+      await Promise.all([play.say(NAMES[f.kind]), play.tw.wait(0.8)]);
     };
 
     const hide = async (f) => {
@@ -109,12 +108,13 @@ export default {
       else f.busy = false;
     };
 
-    const ask = () => {
+    const ask = async () => {
       const others = friends.filter((f) => f !== wanted);
       wanted = others[Math.floor(Math.random() * others.length)];
-      play.say(`Mana ${NAMES[wanted.kind]}?`);
-      animalSound[wanted.kind]();
-      play.onAsk = wanted.kind;
+      // First the question, then the animal calls: together nobody hears either.
+      const { kind } = wanted;
+      await play.say(`Mana ${NAMES[kind]}?`);
+      if (wanted?.kind === kind) animalSound[kind]();
     };
 
     let reminder = 0;

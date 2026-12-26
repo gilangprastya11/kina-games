@@ -101,7 +101,7 @@ export default {
       balloons = balloons.filter((x) => x !== b);
       popped++;
       play.sfx.balloon(0.85 + popped * 0.05);
-      play.say(NUMBERS[popped - 1]);
+      const said = play.say(NUMBERS[popped - 1], { after: popped > 1 });
       play.fx.burst(b.position, { shape: 'strip', count: 16, speed: 5, size: 0.17, gravity: 6 });
       play.remove(b, 0.05);
       if (number) play.remove(number, 0);
@@ -113,7 +113,7 @@ export default {
       );
       play.popIn(number, 0, 1);
       if (popped < 10) return;
-      await play.tw.wait(0.6);
+      await Promise.all([said, play.tw.wait(0.6)]);
       await play.win('Sepuluh! Kina hebat!');
       play.remove(number);
       number = null;
@@ -122,7 +122,7 @@ export default {
 
     play.tick((dt, t) => {
       wait -= dt;
-      if (wait < 0 && balloons.length < 7) {
+      if (wait < 0 && balloons.length < 5) {
         send();
         wait = 0.75;
       }

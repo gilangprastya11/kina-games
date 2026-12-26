@@ -105,13 +105,14 @@ export default {
       light(lamp, true);
       play.squash(lamp, 0.5);
       play.sfx.coin();
-      play.say(NUMBERS[paid - 1]);
+      const said = play.say(NUMBERS[paid - 1], { after: paid > 1 });
       play.squash(dino, 0.05);
-      if (paid === COINS) ride();
+      if (paid < COINS) return;
+      await said;
+      ride();
     };
 
     const ride = async () => {
-      await play.tw.wait(0.5);
       riding = true;
       play.say('Ayo jalan!');
       rider.setMood('happy');

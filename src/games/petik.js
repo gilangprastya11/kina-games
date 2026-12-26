@@ -84,9 +84,10 @@ export default {
       await play.tw.to(o.position, { y: o.position.y + 0.45 }, 0.14);
       await play.tw.to(o.position, { y: -3.2 + (n > 5 ? 0.45 : 0) }, 0.42, 'in');
       play.sfx.drop();
-      play.say(NUMBERS[n]);
+      const said = play.say(NUMBERS[n], { after: n > 0 });
       play.squash(bowl, 0.08);
       if (items.every((x) => x.userData.picked) && n === items.length - 1) {
+        await said;
         await play.win('Keranjangnya penuh!');
         [plant, bowl, ...items].forEach((x) => play.remove(x));
         await play.tw.wait(0.4);

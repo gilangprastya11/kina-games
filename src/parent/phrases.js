@@ -18,9 +18,10 @@ export const PHRASES = [
   { title: 'Nama keluarga', items: WORDS },
   {
     title: 'Seruan',
-    items: ['Ciluk... ba!', 'Hore!', 'Pintar!', 'Hebat!', 'Kina hebat!', 'Asyik!', 'Nyam nyam!', 'Muah!'],
+    items: ['Ciluk... ba!', 'Hore!', 'Pintar!', 'Hebat!', 'Kina hebat!', 'Asyik!', 'Nyam nyam!'],
   },
   { title: 'Angka', items: NUMBERS },
+  { title: 'Warna', items: ['Merah!', 'Kuning!', 'Biru!', 'Hijau!', 'Ungu!', 'Oranye!'] },
   {
     title: 'Hewan',
     items: ['Sapi', 'Kucing', 'Ayam', 'Bebek', 'Domba', 'Gajah'].flatMap((a) => [a, `Mana ${a}?`]),

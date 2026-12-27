@@ -4,7 +4,7 @@ import { deleteRecording, loadRecordings, saveRecording } from '../core/recordin
 import { hasFamilyVoice } from '../core/family-voice.js';
 import { indonesianVoice, refreshRecordings, say, voiceKey } from '../core/voice.js';
 import { playAmbience } from '../core/ambience.js';
-import { HOME_SONG, playMusic } from '../core/music.js';
+import { playHomeSong } from '../core/music.js';
 import { unlockAudio } from '../core/audio.js';
 import { useMicrophone } from '../core/first-touch.js';
 import { GAMES } from '../games/index.js';
@@ -74,7 +74,7 @@ export class ParentCorner {
       // The birds and the song of the menu follow the music switch.
       if (key !== 'music') return;
       playAmbience('meadow');
-      playMusic(HOME_SONG);
+      playHomeSong();
     });
     return el('div', { className: 'row' }, el('label', { htmlFor: input.id, textContent: text }), input);
   }

@@ -26,8 +26,10 @@ export const parseTune = (text) =>
 
 export const TUNES = Object.fromEntries(Object.entries(T).map(([k, v]) => [k, parseTune(v)]));
 
-/** The home screen has its own song: "The more we get together". */
-export const HOME_SONG = 'together';
+const HOME_SONG = 'together'; // "The more we get together"
+// In a game the music stays behind the voice. At home nobody speaks, so there it is
+// this many times louder; softer than that a phone hardly lets you hear it.
+const HOME_VOLUME = 6;
 
 const MOMENT = 400; // milliseconds
 const REST = 2500; // a breath of silence before the song starts again
@@ -35,7 +37,10 @@ let playing = null;
 let turn = 0; // which song was asked for last
 let timer = 0;
 
-export function playMusic(name) {
+/** The home screen has its own song. */
+export const playHomeSong = () => playMusic(HOME_SONG, HOME_VOLUME);
+
+export function playMusic(name, volume = 1) {
   stopMusic();
   if (!musicAllowed()) return;
   const mine = turn;
@@ -48,7 +53,7 @@ export function playMusic(name) {
       const song = await audioContext().decodeAudioData(await file.arrayBuffer());
       const start = () => {
         if (mine !== turn) return;
-        playing = playBuffer(song, { to: 'music', fadeIn: 0.6 });
+        playing = playBuffer(song, { to: 'music', volume, fadeIn: 0.6 });
         playing.source.onended = () => {
           if (mine === turn) timer = setTimeout(start, REST);
         };

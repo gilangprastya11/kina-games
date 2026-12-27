@@ -65,10 +65,14 @@ class Melody:
             }
 
     def distance(self, y, text):
+        return self.judge(y, text)[0]
+
+    def judge(self, y, text):
+        """(distance, how much the voice goes up at the end in half notes)"""
         m = measure(y, text)
         if not m:
-            return 3.0
+            return 3.0, 0.0
         normal = self.normal[is_word(text)]
         far = {name: min(3, abs(m[name] - normal[name][0]) / normal[name][1]) for name in MEASURES}
         weights = {name: weight for name, (weight, _) in MEASURES.items()}
-        return float(sum(far[n] * weights[n] for n in far) / sum(weights.values()))
+        return float(sum(far[n] * weights[n] for n in far) / sum(weights.values())), float(m['end'])

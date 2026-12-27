@@ -37,8 +37,8 @@ def groups(lines, done):
     return {name: keys for name, keys in found.items() if keys}
 
 
-def text_of(keys, lines, stretched):
-    return ' '.join(written(k, lines[k], stretched) for k in keys)
+def text_of(keys, lines):
+    return ' '.join(written(k, lines[k]) for k in keys)
 
 
 def mood_of(keys, lines):

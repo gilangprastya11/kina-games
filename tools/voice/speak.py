@@ -17,9 +17,10 @@ import torch
 from groups import groups, mood_of, text_of
 from small_model import load, remember, speak
 
-# Odd rounds stretch the last words, even rounds follow the example more closely.
+# Even rounds follow the example more closely.
 # Some lines come out better one way, some the other; choose.py decides.
 STRENGTH = {1: 2.0, 0: 2.5}
+STEPS = 20  # more steps, cleaner sound
 
 
 def main(work, model_folder, rounds, only):
@@ -44,7 +45,7 @@ def main(work, model_folder, rounds, only):
                 # The new lines carry on where the real recording ends, in its melody.
                 clip = str(work / 'examples' / f'{feeling}.wav')
                 voices[feeling] = remember(model, clip, examples[feeling]['text'])
-            y = speak(model, text_of(keys, lines, r % 2 == 1), voices[feeling], seed=r, strength=STRENGTH[r % 2])
+            y = speak(model, text_of(keys, lines), voices[feeling], seed=r, steps=STEPS, strength=STRENGTH[r % 2])
             sf.write(file, y, model.sample_rate)
         torch.cuda.empty_cache()
         print(f'round {r} done, {time.time() - start:.0f} s so far', flush=True)

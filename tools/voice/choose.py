@@ -17,6 +17,7 @@ from words import distance, plain, wrong
 
 GOOD = 0.75  # a take below this has the right words, the right voice and a real melody
 SECOND_BEST = 0.5  # so good that it may be a second version; only for praise, which is heard so often
+MOST_RISE = 1.5  # half notes; a sentence that goes up more at the end sounds like a question
 REAL_LIKENESS = 0.92  # measured on the real recordings
 TOGETHER = ['angka']  # counting sounds best when all numbers come from one take
 
@@ -36,6 +37,7 @@ def cost(key, text, note, group, others):
     # One word is too short to recognise a voice, so there the whole group counts.
     like = group['like'] if is_word(text) else note['like']
     broken = 0 if is_word(text) else max(0, len(note['heard'].split()) - len(text.split()))  # "di no" for "dino"
+    rise = 0 if '?' in text or is_word(text) else max(0, note['rise'] - MOST_RISE)
     question = '?' in note['heard'] and '?' not in text and not is_word(text)
     return round(
         3 * misheard(key, text, note, group, others)
@@ -43,14 +45,15 @@ def cost(key, text, note, group, others):
         + 0.5 * note['melody']
         + 0.15 * max(0, -note['sure'] - 0.6)
         + (0.15 if question else 0)
-        + 0.2 * broken,
+        + 0.2 * broken
+        + 0.15 * rise,
         3,
     )
 
 
 def add_melody(work, notes, lines):
     """Measures the melody of every new take against the real recordings."""
-    todo = [name for name in notes if 'melody' not in notes[name] and name.split('.')[0] in lines]
+    todo = [name for name in notes if 'rise' not in notes[name] and name.split('.')[0] in lines]
     if not todo:
         return
     heard = json.loads((work / 'real' / 'heard.json').read_text(encoding='utf8'))
@@ -59,7 +62,8 @@ def add_melody(work, notes, lines):
     real = Melody([(load(f), text(f.stem)) for f in sorted((work / 'real').glob('*.wav'))])
     for name in todo:
         key = name.split('.')[0]
-        notes[name]['melody'] = round(real.distance(load(work / 'takes' / f'{name}.wav'), lines[key]), 2)
+        far, rise = real.judge(load(work / 'takes' / f'{name}.wav'), lines[key])
+        notes[name] |= {'melody': round(far, 2), 'rise': round(rise, 1)}
     (work / 'takes' / 'heard.json').write_text(json.dumps(notes, indent=1, ensure_ascii=False), encoding='utf8')
 
 

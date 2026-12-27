@@ -30,20 +30,8 @@ def mood(text):
     return next((name for name, rule in RULES if re.search(rule, text.lower())), 'invite')
 
 
-def longer(word):
-    """ikan -> iikaan. Mothers stretch the last two vowels when they talk to a small
-    child. A plain e is left alone, because it is often hardly spoken ("penuh")."""
-    vowels = list(re.finditer('[aiueo]', word, re.I))[-2:]
-    for v in reversed(vowels):
-        if v.group().lower() != 'e' and word[v.end() : v.end() + 1].lower() not in 'aiueo' or v.end() == len(word):
-            word = word[: v.end()] + v.group().lower() + word[v.end() :]
-    return word
-
-
-def written(key, text, stretched=True):
-    """The text for the voice program: letters by their name, and in a sentence the
-    last word before every pause a little stretched, if you like."""
+def written(key, text):
+    """The text for the voice program: letters by their name. Do not stretch the
+    vowels of sentences ("hiduungnyaa"): that was tried and sounded like a robot."""
     text = LETTERS.get(key) or SPELLING.get(key) or text
-    if stretched and ' ' in text:
-        text = re.sub(r'(\w+)(?=\s*(?:[.,!?]|$))', lambda m: longer(m[1]), text)
     return text if text[-1] in '.!?' else text + '!'

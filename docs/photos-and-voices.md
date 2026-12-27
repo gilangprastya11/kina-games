@@ -28,8 +28,8 @@ What makes it sound like a person and not like a computer:
 - Words that belong together are said together (`groups.py`): "Satu! Dua! Tiga!"
   in one breath gets the melody of somebody who counts. A word said all alone
   comes out hurried.
-- In sentences the last word is stretched a little (`moods.py`: "Ayo pancing
-  iikaan!"), as mothers do for small children.
+- Sentences are said as they are written. Stretched vowels and a slower pace were
+  tried and sounded like a robot. Real recordings always sound best.
 - `melody.py` measures pace, melody and endings of the real recordings, and
   every take is compared with them.
 - `choose.py` writes `again.txt`, the lines that are not good enough yet. Say

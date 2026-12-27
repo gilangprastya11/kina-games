@@ -6,17 +6,25 @@ import { playAmbience } from '../core/ambience.js';
 import { stopMusic } from '../core/music.js';
 import { holdButton } from './hold-button.js';
 
+const SINCE = 'kina-playing-since';
+
 export class RestTimer {
   constructor(overlay, backToMenu) {
     this.overlay = overlay;
     this.backToMenu = backToMenu;
-    this.started = 0;
+    this.started = Number(sessionStorage.getItem(SINCE)) || 0;
+    sessionStorage.removeItem(SINCE);
     this.sleeping = false;
     setInterval(() => this.check(), 1000);
   }
 
   start() {
     this.started ||= Date.now();
+  }
+
+  /** The time goes on when the page opens again for a new version. */
+  remember() {
+    if (this.started) sessionStorage.setItem(SINCE, this.started);
   }
 
   check() {

@@ -46,8 +46,3 @@ export function loadTheRest() {
     ...[...models].map((file) => () => loadModel(file)),
   ]);
 }
-
-/** Saves the whole game on the device. Starts last, because it reads every file. */
-export function saveForOffline() {
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-}

@@ -35,3 +35,7 @@ Everybody who knows the address can see the photos. To ask for a password, add
 
 Open it on the tablet and choose "Add to Home Screen". After the first visit it
 also works without internet.
+
+A tablet looks for a new version every 15 minutes and when the game opens. It
+downloads it quietly and switches by itself, only on the menu and never during a
+game (`src/app/updates.js`).

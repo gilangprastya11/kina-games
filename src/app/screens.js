@@ -30,6 +30,18 @@ export class Screens {
     return this.curtain.between(null, () => this.startMenu());
   }
 
+  get onMenu() {
+    return !!this.menuPlay && !this.curtain.busy;
+  }
+
+  /** Close the curtain and open the page again, for a new version. */
+  openAgain() {
+    return this.curtain.between(null, () => {
+      location.reload();
+      return new Promise(() => {}); // The curtain stays closed until then.
+    });
+  }
+
   async startGame(game) {
     await loadGame(game);
     this.leave();

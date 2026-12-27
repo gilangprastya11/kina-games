@@ -124,6 +124,8 @@ await first.waitForFunction(() => window.ready, null, { timeout: 30_000 });
 const queue = (await first.evaluate(() => window.kina.games)).filter((g) => !only || only.includes(g));
 
 async function worker(page) {
+  // The family on the menu must not count as people of the first game.
+  await page.waitForFunction(() => window.kina.used.has('props/hat_ember'), null, { timeout: 30_000 });
   await page.evaluate(() => (window.kina.speed = 4));
   while (queue.length) await playGame(page, queue.shift());
 }

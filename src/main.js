@@ -2,8 +2,9 @@
 import '@fontsource-variable/fredoka';
 import './styles/index.css';
 import { Curtain } from './app/curtain.js';
-import { loadGame, loadTheRest, saveForOffline } from './app/loading.js';
+import { loadGame, loadTheRest } from './app/loading.js';
 import { Screens } from './app/screens.js';
+import { Updates } from './app/updates.js';
 import { soundState } from './core/audio.js';
 import { listenForFirstTouch } from './core/first-touch.js';
 import { Fx } from './core/fx.js';
@@ -38,6 +39,14 @@ const screens = new Screens({
   home: $('home'),
   curtain: new Curtain($('cover')),
   onPlay: () => rest.start(),
+});
+const updates = new Updates({
+  // Not during a game, in the parents' corner, or while the toys sleep.
+  isFree: () => screens.onMenu && !$('overlay').children.length,
+  open: () => {
+    rest.remember();
+    screens.openAgain();
+  },
 });
 
 listenForFirstTouch(refreshRecordings);
@@ -89,4 +98,4 @@ window.ready = true;
 await screens.familyIsHere;
 await loadTheRest();
 window.allLoaded = true;
-saveForOffline();
+updates.start();

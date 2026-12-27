@@ -3,19 +3,10 @@ import { TUNES } from '../core/music.js';
 import { bow } from '../core/sfx.js';
 import { group } from '../kit/shapes.js';
 import { flower, tree, prop } from '../kit/nature.js';
-import { part } from '../kit/models.js';
+import { violinBow } from '../kit/violin-bow.js';
 
 const violin = () => prop('violin');
-/** The bow, lying flat and tipped a little, so the white hair shows. */
-const bowStick = () => {
-  const tipped = group(part('props', 'bow').rotateZ(Math.PI / 2));
-  tipped.rotation.x = 0.6;
-  return group(tipped);
-};
-
 const LEAN = -0.6; // how far the violin leans to the side
-const TOUCH = { x: 0.02, y: 0.93, z: 1.87 }; // where the bow meets the strings
-const REACH = 1.45; // how far the bow slides to each side
 
 export default {
   id: 'biola',
@@ -41,20 +32,13 @@ export default {
     const v = play.add(violin(), 0, 0.9, 1);
     v.rotation.z = LEAN;
     v.scale.setScalar(1.15);
-    // The bow lies across the strings, between the bridge and the black
-    // fingerboard, and only slides along itself, as on a real violin.
-    const stick = play.add(bowStick(), 0, 0, 0);
-    stick.rotation.z = LEAN;
-    const across = { x: Math.cos(LEAN), y: Math.sin(LEAN) };
-    const slideTo = (d) => stick.position.set(TOUCH.x + across.x * d, TOUCH.y + across.y * d, TOUCH.z);
-    slideTo(0);
+    const stick = violinBow(play, LEAN);
 
     const tunes = ['twinkle', 'jacques', 'joy'];
     const GOAL = 20;
     let round = 0;
     let notes = 0;
     let travelled = 0;
-    let last = null;
     let garden = [];
     const spring = { k: 0 };
     let locked = false;
@@ -108,24 +92,13 @@ export default {
       locked = false;
     };
 
-    play.any({
-      down: (p) => (last = p.at(1.8)),
-      move: (p) => {
-        const at = p.at(1.8);
-        if (last && !locked) {
-          travelled += at.distanceTo(last);
-          const along = (at.x - TOUCH.x) * across.x + (at.y - TOUCH.y) * across.y;
-          slideTo(Math.max(-REACH, Math.min(REACH, along)));
-          if (travelled > 0.85) {
-            travelled = 0;
-            note();
-          }
-        }
-        last = at;
-      },
-      up: () => (last = null),
-    });
-    const hold = (d) => ({ x: TOUCH.x + across.x * d, y: TOUCH.y + across.y * d, z: 1.8 });
-    play.hint = () => !locked && { type: 'drag', at: hold(-REACH), to: hold(REACH) };
+    stick.onMove = (distance) => {
+      if (locked) return;
+      travelled += distance;
+      if (travelled <= 0.85) return;
+      travelled = 0;
+      note();
+    };
+    play.hint = () => !locked && stick.hint();
   },
 };

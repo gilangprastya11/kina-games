@@ -145,4 +145,5 @@ toys, play it with the robot and renew that list with `npm run needs`.
     npm run test:app         # with `npm run build` and `npm run preview`: offline, sound, updates
     npm run test:speed       # the first visit on a middling phone; build and preview as well
     node tests/browser/story.mjs <folder> 1180x820 biola,tidur   # pictures of a game being played
+    node tests/browser/violin.mjs phone          # the bow must follow the finger
     node tests/browser/live.mjs https://kina.example.com/   # is the website the same as dist/?

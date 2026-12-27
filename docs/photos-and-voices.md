@@ -17,10 +17,23 @@ script per step, and `work` is a private folder such as `.art/voice`:
     node tools/voice/lines.mjs > work/lines.json       # every line the games say
     python tools/voice/cut.py work                     # real lines out of the recordings
     python tools/voice/examples.py work                # one short example per mood
-    python tools/voice/speak.py work <VoxCPM2> 1,2,3   # some takes of every other line
-    python tools/voice/choose.py work                  # listens and keeps the best takes
+    python tools/voice/speak.py work <VoxCPM2> 1,2,3   # says all other lines, a few times
+    python tools/voice/cut_groups.py work              # cuts what was said into lines
+    python tools/voice/choose.py work                  # keeps the takes closest to the real voice
     python tools/voice/pack.py work                    # fills family-voice/
     python tools/voice/page.py work                    # work/listen.html, to hear every line
+
+What makes it sound like a person and not like a computer:
+
+- Words that belong together are said together (`groups.py`): "Satu! Dua! Tiga!"
+  in one breath gets the melody of somebody who counts. A word said all alone
+  comes out hurried.
+- In sentences the last word is stretched a little (`moods.py`: "Ayo pancing
+  iikaan!"), as mothers do for small children.
+- `melody.py` measures pace, melody and endings of the real recordings, and
+  every take is compared with them.
+- `choose.py` writes `again.txt`, the lines that are not good enough yet. Say
+  those again with other numbers: `speak.py work <VoxCPM2> 4,5,6 $(cat work/again.txt)`.
 
 A real recording always wins: put it in `work/real/<key>.wav`, and a second way
 to say it in `<key>-2.wav`. Ask the person first. The voice program is

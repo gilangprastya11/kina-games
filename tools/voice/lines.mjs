@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const NUMBERS = 'Satu Dua Tiga Empat Lima Enam Tujuh Delapan Sembilan Sepuluh'.split(' ');
 const FAMILY = 'Kina Mamah Ayah Bubu Raline Akung Uti Nenek'.split(' ');
 const ANIMALS = 'Sapi Kucing Ayam Bebek Domba Gajah'.split(' ');
+const COLOURS = 'Merah Kuning Biru Hijau Ungu Oranye'.split(' ');
 const HUGS = 'Ayah-Kina Kina-Mamah Akung-Raline Uti-Kina Mamah-Ayah Nenek-Kina Bubu-Kina'.split(' ');
 
 /** Lines that the games put together while playing. */
@@ -13,10 +14,10 @@ const BUILT = [
   ...FAMILY,
   ...new Set(FAMILY.join('').toUpperCase()),
   ...NUMBERS,
-  ...NUMBERS.map((n) => `${n}! Pintar!`),
   ...NUMBERS.slice(1, 6).map((n) => `${n} lilin!`),
   ...ANIMALS.flatMap((a) => [a, `Mana ${a}?`, `Ya, itu ${a}!`]),
   ...HUGS.map((pair) => `${pair.replace('-', ' sayang ')}!`),
+  ...COLOURS.map((c) => `${c}!`),
   ...['Mata', 'Telinga', 'Pipi', 'Mulut'],
   ...['Lingkaran', 'Kotak', 'Segitiga', 'Bintang', 'Hati', 'Belah ketupat'],
   ...['Merkurius', 'Venus', 'Bumi', 'Mars', 'Jupiter', 'Saturnus', 'Uranus', 'Neptunus', 'Matahari'],

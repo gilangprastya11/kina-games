@@ -23,7 +23,8 @@ LETTER = {
 
 def plain(text):
     words = re.sub(r'[^a-z0-9 ]+', ' ', text.lower().replace('é', 'e')).split()
-    return ''.join(SAME.get(w, w) for w in words).replace(' ', '')
+    together = ''.join(SAME.get(w, w) for w in words).replace(' ', '')
+    return re.sub(r'([aiueo])\1+', r'\1', together)  # "jaalan" is "jalan", only stretched
 
 
 def distance(a, b):

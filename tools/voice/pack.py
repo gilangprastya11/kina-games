@@ -16,14 +16,18 @@ from pathlib import Path
 
 import librosa
 import numpy as np
+from melody import is_word, vowels
 
 RATE = 48000
 LOUDNESS = 0.2
 PART = 300_000  # bytes, about
 PEAK = 0.7  # louder peaks are rounded off softly
+CALM = 0.36  # seconds for one vowel in a sentence, as in the real recordings
+SLOWEST = 1.12  # a made line is never slowed down more than this; more would be heard
 
 work = Path(sys.argv[1])
 out = Path(__file__).parents[2] / 'family-voice'
+lines = json.loads((work / 'lines.json').read_text(encoding='utf8'))
 
 
 def sources():
@@ -34,7 +38,7 @@ def sources():
             continue
         for i, take in enumerate(takes, 1):
             found[key if i == 1 else f'{key}-{i}'] = work / 'takes' / f'{take}.wav'
-    order = list(json.loads((work / 'lines.json').read_text(encoding='utf8')))
+    order = list(lines)
     return dict(sorted(found.items(), key=lambda item: order.index(re.sub(r'-\d$', '', item[0]))))
 
 
@@ -52,8 +56,19 @@ def tidy(path):
     return np.where(np.abs(y) > PEAK, np.sign(y) * (PEAK + over * np.tanh((np.abs(y) - PEAK) / over)), y)
 
 
-def mp3(y):
-    command = f'ffmpeg -v error -f f32le -ar {RATE} -ac 1 -i - -c:a libmp3lame -b:a 80k -f mp3 -'
+def calm(key, path):
+    """How much slower a made sentence should be. Real recordings stay as they are."""
+    text = lines.get(re.sub(r'-\d$', '', key), '')
+    if path.parent.name == 'real' or is_word(text):
+        return 1
+    y = librosa.effects.trim(librosa.load(path, sr=16000)[0], top_db=35)[0]
+    return float(np.clip(CALM / (len(y) / 16000 / vowels(text)), 1, SLOWEST))
+
+
+def mp3(y, slower=1):
+    """`rubberband` changes the pace and leaves the pitch and the colour of the voice alone."""
+    pace = f'-af rubberband=tempo={1 / slower:.3f}:formant=preserved:pitchq=quality' if slower > 1.02 else ''
+    command = f'ffmpeg -v error -f f32le -ar {RATE} -ac 1 -i - {pace} -c:a libmp3lame -b:a 80k -f mp3 -'
     return subprocess.run(command.split(), input=y.astype('<f4').tobytes(), capture_output=True, check=True).stdout
 
 
@@ -61,7 +76,7 @@ places, parts = {}, [b'']
 for key, file in sources().items():
     if len(parts[-1]) > PART:
         parts.append(b'')
-    sound = mp3(tidy(file))
+    sound = mp3(tidy(file), calm(key, file))
     places[key] = [len(parts) - 1, len(parts[-1]), len(sound)]
     parts[-1] += sound
 out.mkdir(exist_ok=True)

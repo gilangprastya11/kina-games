@@ -127,7 +127,8 @@ export default {
       hop(f);
       const all = friends.every((x) => x.found);
       if (all) busy = true;
-      await play.say(`Ketemu ${nameOf(f.id)}!`, { after: true });
+      play.say('Ketemu!', { after: true });
+      await play.say(nameOf(f.id), { after: true });
       if (!f.person) animalSound[f.id]();
       if (all) finish();
     };

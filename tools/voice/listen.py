@@ -35,6 +35,7 @@ class Listener:
 
     @torch.no_grad()
     def speaker(self, y):
+        y = np.pad(y, (0, max(0, RATE // 2 - len(y))))  # the model needs a little length
         v = self.who(**self.prepare(y, sampling_rate=RATE, return_tensors='pt').to('cuda')).embeddings[0]
         return torch.nn.functional.normalize(v, dim=0)
 
